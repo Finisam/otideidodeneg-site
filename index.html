@@ -17,7 +17,7 @@
 <link rel="preload" href="fonts/old-standard-tt-700-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/pt-sans-400-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="styles.css">
-<link rel="stylesheet" href="extra.css">
+<link rel="stylesheet" href="extra.css?v=20261211-lightning">
 <script>
   document.documentElement.classList.add('js');
   /* Если script.js не загрузится, контент всё равно появится. */
@@ -25,7 +25,7 @@
 </script>
 <script src="site-config.js" defer></script>
 <script src="script.js" defer></script>
-<script src="extra.js" defer></script>
+<script src="extra.js?v=20261211-rain2" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Перейти к содержанию</a>
@@ -199,6 +199,7 @@
             </span></span>
           </button>
           <p class="flip__hint">Нажмите на монету</p>
+        <button type="button" class="coin-rain-toggle" id="coin-rain-toggle" aria-pressed="true" hidden>Фоновые монеты</button>
         </div>
         <div>
           <h2>Монеты в игре — это голоса</h2>
@@ -273,6 +274,7 @@
     <div class="foot__in">
       <p class="foot__name">От идеи до денег</p>
       <p>Командная игра. Заработок не гарантируется. Монеты игровые.</p>
+      <p><a href="/golosovanie/">Демо голосования</a></p>
       <p id="organizer" hidden></p>
     </div>
   </div>
