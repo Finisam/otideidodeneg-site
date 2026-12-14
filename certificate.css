@@ -1,0 +1,61 @@
+:root{--sheet:#fcf5e4;--forest:#103c28;--paper:var(--sheet);--green-dark:var(--forest);--line:#31553d55;--mute:#405644;--serif:Georgia,"Times New Roman",serif}
+body,body.vo-body,.bar,.bar.is-stuck,.section,.foot,.hero{background:radial-gradient(#a78b551a .65px,transparent .9px) 0 0/4px 4px,var(--sheet);color:var(--forest)}
+.bar,.bar.is-stuck,.vo-head{border-bottom:4px double #406046}
+.bar{border-top:6px double #406046}
+.bar__in,.stage{max-width:1440px}
+.pill,.hero .actions .coin:first-child{background:#103e29;color:#fff9ea;border:1px solid #173c2b;border-radius:6px;font: bold 21px Georgia}
+.pill{color:var(--forest);background:transparent;border:2px solid}
+.logo img,.hero .corner,.hero .foil,.hero .serial,.hero .note__guil,.medal:before,.hero canvas,.hero__glow,.fx-light,.fx-grain,.note__paper:before{display:none!important}
+.logo:before{content:"М";display:grid;place-items:center;border:4px double;border-radius:50%;width:42px;height:42px;font:bold 31px Georgia}
+.hero{min-height:0;padding:96px 2vw 25px}
+.hero .note{padding:12px;background:#466149 url("assets/guilloche-paper.svg") center/260px;border:4px double #fff6de;box-shadow:0 0 0 1px #254937;transform:none!important;opacity:1}
+.hero .note__paper{display:grid;grid-template-columns:42% 58%;padding:2% 1% 48px;gap:0;align-items:center;box-shadow:none;border:4px double #35563c}
+.hero .copy{padding:0 0 0 6%;text-align:left}
+.hero h1,.hero .gold-word{color:#092f1c;background:none;-webkit-text-fill-color:#092f1c;font:bold clamp(48px,6.6vw,99px)/.97 Georgia,serif;letter-spacing:-.045em}
+.hero .ln{display:block}
+.hero .lead{font:clamp(19px,1.7vw,25px)/1.28 var(--sans)}
+.hero .sub{font-size:16px}
+.hero .medal{display:block;position:relative;inset:auto;width:100%;max-width:none;aspect-ratio:910/650;animation:none;transform:none;opacity:1}
+.medal:after{content:"";position:absolute;inset:0;border:5px double #35563c;border-radius:50%;margin:1.1% .7%}
+
+.hero .medal:before,.hero .medal .seal{display:block!important;content:"";position:absolute;inset:0;width:100%;height:100%;background:url(assets/art.png) 88.82% 33.42%/168.79% auto;clip-path:ellipse(49.3% 48.2% at 50% 50%);transform:none;opacity:1;z-index:0}
+.hero .medal .seal{clip-path:circle(9% at 84.9% 81%);z-index:2}
+.hero .actions{flex-wrap:wrap;gap:12px;justify-content:flex-start}
+.hero .actions .coin{animation:none;width:auto;height:auto;min-height:50px;padding:0 23px;box-shadow:none;transform:none}
+.hero .actions .coin:before,.hero .actions .coin:after,.hero .coin--sm,.hero .hint{display:none}
+.hero .legal{bottom:12px}
+.section{border-top:6px double #34563f;padding-block:clamp(50px,6vw,93px)}
+.section:nth-child(odd){background-color:#f3ebd6}
+.section:not(.section--paper) h2,.big,.stats dd,.foot__mark,.gold-word{color:var(--forest);background:none;-webkit-text-fill-color:currentColor}
+.section h3,.route li.on,.flip__hint,.vote__t,summary,summary:hover,.foot__name,.burger,.eyebrow,.bar a p,.vo-head p,.vo-foot,.vo-foot a,.vo-left{color:var(--forest)}
+.panel,.pile,.role:not([aria-expanded=true]),.vo-paper,.tariff{background:#fff9eb;color:var(--forest);border:4px double #47664d;box-shadow:0 5px 13px #49370713;border-radius:6px}
+.panel.panel--on,.role[aria-expanded=true]{background:#e9e6cb}
+.panel.panel--on p,.role b,.role small,.role i,.pile small,.pile b,.section .kicker{color:var(--forest)}
+.vo-body .vo-paper{outline:2px solid #36543c;outline-offset:4px}
+.vo-body .vo-sound,.vo-body .vo-btn--ghost{background:#fff8e7;color:var(--forest);border:1px solid}
+:focus-visible{outline:3px solid #996416}
+@media(max-width:960px){.bar .nav{background:var(--sheet)}.hero .note__paper{grid-template-columns:1fr;padding:25px 4% 55px}.hero .copy{padding:0;text-align:center}.hero .lead,.hero .sub{margin-inline:auto}.hero .actions{justify-content:center}.hero .medal{max-width:580px;margin-top:12px}.hero h1,.hero .gold-word{font-size:clamp(43px,11vw,76px)}.hero .note{padding:5px}.hero .legal{font-size:12px}.hero{padding:85px 10px 20px}.logo:before{width:32px;height:32px;font-size:23px}.bar .pill{font-size:16px;padding:0 10px}}
+.vote{background:#ece5cb;border:4px double #496348}
+.pile__stack:empty:before{border-color:#506047}
+.vote p,.vote small,.vo-body main>p,.vo-body .vo-foot{color:#24492e!important}
+.hero .note, .vo-bank{border:clamp(13px,2.3vw,38px) solid transparent;border-image:url(assets/art.png) 51 51 51 51 round;background:var(--sheet);padding:0;box-shadow:none}
+.hero .note__paper{border:none;min-height:0}
+.vo-body .vo-bank{border-image-source:url(assets/art.png);background:#133929;padding:15px}
+.hero .medal:before{z-index:1}
+.hero .medal:after{z-index:1}
+.hero .medal .seal{z-index:2}
+.joinnote__in a{text-underline-offset:4px}
+@media(max-width:580px){.hero .medal{display:block!important}.hero .copy{width:100%}.hero .note__paper{gap:0}.bar__in{padding-inline:12px}.bar .logo{font-size:16px}}
+
+/* Монеты проектов. Высота шага равна толщине гурта. */
+.vote__row{grid-template-columns:repeat(3,minmax(0,1fr))}
+.vote .pile{min-width:0}
+.pile__stack{--step:14px;--face:74px;width:min(100%,138px);height:calc(var(--face) + 12 * var(--step));isolation:isolate}
+.pile__stack i,.pile__stack:empty:before{width:100%;height:var(--face)}
+.pile__stack i{position:relative;margin-top:calc(var(--step) - var(--face));margin-bottom:0;background:none;box-shadow:none}
+.pile__stack i:before,.pile__stack i:after{content:"";position:absolute;inset:0;border-radius:50%}
+.pile__stack i:before{background:linear-gradient(90deg,#6a3408aa,transparent 23%,#fff5a577 37%,transparent 57%,#77300199 83%,#ffe49477),repeating-linear-gradient(90deg,#a96309 0 1px,#ffdc63 1px 3px,#cb8418 3px 4px);box-shadow:inset 0 -2px #804105,0 2px 4px #56270270}
+.pile__stack i:after{transform:translateY(calc(-1 * var(--step)));background:#e9a72a url(assets/lightning.webp) center 55%/109% 106% no-repeat;box-shadow:0 1px 1px #884006,inset 0 0 0 1px #fff39b}
+.pile__stack:not(:empty){filter:drop-shadow(0 6px 4px #60370830)}
+@media(max-width:740px){.pile__stack{--step:clamp(7px,2vw,12px);--face:clamp(32px,10vw,63px);width:min(100%,19vw)}.vote{padding-inline:7px}.pile b{font-size:clamp(14px,4vw,17px)}}
+

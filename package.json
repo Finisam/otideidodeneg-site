@@ -1,0 +1,6 @@
+{
+ "name":"otideidodeneg-site",
+ "private":true,
+ "scripts":{"build":"node src/build.cjs","test":"node tests/anketa.cjs"},
+ "dependencies":{"@vue/compiler-sfc":"^3.5.47","esbuild":"^0.28.2","playwright-core":"^1.66.0","vue":"^3.5.47"}
+}

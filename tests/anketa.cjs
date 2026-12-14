@@ -1,0 +1,22 @@
+const {chromium}=require('playwright-core');
+(async()=>{let b=await chromium.launch({channel:'msedge'});try{for(let width of [375,1280]){let p=await b.newPage({viewport:{width,height:870},deviceScaleFactor:.7,reducedMotion:'reduce'});p.setDefaultTimeout(10000);p.on('pageerror',e=>console.log(e.message));await p.route('https://**',r=>r.request().url().startsWith(process.env.TEST_SITE||'file:')?r.continue():r.abort());await p.goto(process.env.TEST_SITE||require('url').pathToFileURL(process.cwd()+'/index.html').href);let links=await p.locator('#joinCoin,.tariff__btn').evaluateAll(a=>a.map(x=>x.href.split('/').slice(-2).join('/')));console.log(links);await p.goto(await p.locator(width===375?'#joinCoin':'.tariff__btn').first().evaluate(x=>x.href));
+const l=s=>p.locator(s),next=()=>l('.an-primary').click(),check=async i=>{console.log(width,i,await p.evaluate(()=>[document.documentElement.scrollWidth,document.querySelector('h1,h2')?.innerText]));await p.screenshot({path:__dirname+'/'+width+'-form'+i+'.jpg'})};
+await check(1);await next();console.log('errors',await l('.an-err').count());
+for(let [i,x] of ['Тестов','Тест','+10000000000','test@example.org','','1990-01-01'].entries())await l('input').nth(i).fill(x);
+for(let i=0;i<4;i++)await l('input[type=checkbox]').nth(i).press('Space');await next();await check(2);
+await l('textarea').first().fill('Тестовая проверка формы');for(let type of ['checkbox'])await l('input[type='+type+']').first().press('Space');await l('input[type=checkbox]').last().press('Space');
+const assert=require('assert');await next();assert((await l('.an-err').allTextContents()).includes('Выберите хотя бы одну роль.'));
+const roles=l('.an-choice');assert.equal(await roles.count(),4);
+for(let i=0;i<4;i++)await roles.nth(i).click();
+const count=async n=>{assert.equal(await l('[name=selfRole]:checked').count(),n);assert.equal(await l('.an-choice.is-on').count(),n)};
+await count(4);await roles.nth(2).click();await count(3);await roles.nth(2).click();await count(4);
+await next();await l('.an-ghost').click();await count(4);await next();console.log('roles OK');
+
+
+for(let i of [3,4]){await check(i);let rows=l('.an-ws__range');if(i===4){await l('.method').first().click();assert.equal(await l('.chosen').count(),0)}
+for(let x of await rows.all())await x.press('End');if(i===3)await next()}
+if(width===375){await l('.method').first().click();assert.equal(await l('.chosen').count(),0);await l('#plan').selectOption('expert')}else assert.equal(await l('#plan').inputValue(),'start');
+await l('.payment').screenshot({path:__dirname+'/'+width+'-methods.jpg'});
+for(let i=0;i<3;i++){let x=l('.method').nth(i),title=await x.innerText();await x.click();assert.equal(await l('.chosen').innerText(),title);assert.equal(await l('.help a').getAttribute('href'),'https://t.me/keysgenius');assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth),width);await l('.an-ghost').click()}console.log('methods OK',width)
+}}finally{await b.close()}})()
+

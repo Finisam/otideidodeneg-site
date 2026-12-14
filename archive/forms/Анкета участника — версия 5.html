@@ -1,0 +1,916 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Анкета «От идеи до денег»</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+
+
+
+<style>
+/* Layout: the header is a banknote (double frame, guilloche, seal, serials, 1000 in the corners); below it, sticky block navigation and one calm question column */
+:root {
+  --paper: #EEEDE1;
+  --paper-2: #F7F6EE;
+  --ink: #1A2721;
+  --muted: #56655C;
+  --line: #C4CCBD;
+  --green: #1F4D3A;
+  --green-deep: #133426;
+  --green-soft: #DEE7D4;
+  --guil: rgba(31, 77, 58, .075);
+  --coin: #B7821A;
+  --coin-hi: #ECD38A;
+  --danger: #9E2A1F;
+  --danger-soft: #F5E3DE;
+  --font-display: "Old Standard TT", "Times New Roman", serif;
+  --font-body: "PT Sans", "Segoe UI", Arial, sans-serif;
+  --font-serial: "PT Mono", "Courier New", monospace;
+  color-scheme: light;
+}
+
+* { box-sizing: border-box; }
+body { background: var(--paper); color: var(--ink); font-family: var(--font-body); font-size: 16px; line-height: 1.5; }
+.wrap {
+  max-width: 1120px; margin: 0 auto;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 32px 64px;
+}
+.eyebrow { font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); font-weight: 700; }
+
+/* Banknote header */
+header.note {
+  position: relative; display: grid; gap: 20px; margin-bottom: 40px;
+  padding: 48px 48px 40px; border-radius: 6px;
+  background-color: var(--paper-2);
+  background-image:
+    repeating-radial-gradient(circle at 0% 100%, transparent 0 7px, var(--guil) 7px 8px),
+    repeating-radial-gradient(circle at 100% 0%, transparent 0 7px, var(--guil) 7px 8px);
+  box-shadow: 0 0 0 1px var(--green), inset 0 0 0 7px var(--paper-2), inset 0 0 0 8px var(--green), inset 0 0 0 11px var(--paper-2), inset 0 0 0 12px var(--green);
+}
+.corner { position: absolute; color: var(--green); font-family: var(--font-display); font-weight: 700; font-size: 22px; line-height: 1; }
+.corner.serial { font-family: var(--font-serial); font-weight: 400; font-size: 12px; letter-spacing: .12em; color: #2F6B4F; }
+.corner.tl { top: 22px; left: 26px; }
+.corner.tr { top: 20px; right: 26px; }
+.corner.bl { bottom: 20px; left: 26px; }
+.corner.br { bottom: 22px; right: 26px; }
+.note-body { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 24px; align-items: center; }
+.note-text { display: grid; gap: 12px; min-width: 0; }
+h1 {
+  font-family: var(--font-display); font-weight: 700; text-transform: uppercase; letter-spacing: .06em;
+  font-size: clamp(28px, 4.4vw, 46px); line-height: 1.1; margin: 0; color: var(--green-deep); text-wrap: balance;
+}
+.lead { margin: 0; max-width: 60ch; color: var(--muted); }
+.seal { width: 132px; height: 132px; }
+.seal circle { stroke: var(--green); stroke-width: 1.1; }
+.seal circle.teeth { stroke-width: 7; stroke-dasharray: 2.2 2.2; }
+.seal .ring { fill: var(--green); font: 700 8.4px var(--font-body); letter-spacing: 1.2px; }
+.seal .mid { fill: var(--green); font: 700 21px var(--font-display); }
+
+.mock-note {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px;
+  border: 1px dashed var(--coin); border-radius: 4px; padding: 12px 16px; background: var(--paper-2);
+}
+.mock-note p { margin: 0; flex: 1 1 280px; min-width: 0; font-size: 14px; }
+.mock-note strong { color: var(--coin); }
+.btns { display: flex; flex-wrap: wrap; gap: 8px; }
+button {
+  font: inherit; font-size: 14px; font-weight: 700; cursor: pointer;
+  border-radius: 3px; padding: 8px 14px; border: 1px solid var(--green); background: var(--paper-2); color: var(--green);
+}
+button:hover { background: var(--green-soft); }
+button.primary {
+  background: var(--green); color: var(--paper-2); font-size: 15px; padding: 14px 26px;
+  text-transform: uppercase; letter-spacing: .1em;
+  box-shadow: inset 0 0 0 3px var(--green), inset 0 0 0 4px rgba(247, 246, 238, .45);
+}
+button.primary:hover { background: var(--green-deep); }
+button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+  outline: 2px solid var(--coin); outline-offset: 2px;
+}
+
+.layout { display: grid; grid-template-columns: 230px minmax(0, 1fr); gap: 48px; align-items: start; }
+aside.nav { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 24px); display: grid; gap: 16px; }
+.total { display: grid; gap: 6px; font-size: 13px; color: var(--muted); }
+.bar { height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; }
+.bar i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--coin), var(--coin-hi)); transition: width .25s; }
+.nav ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.nav li button {
+  width: 100%; text-align: left; border: 0; background: transparent; border-radius: 3px; color: var(--ink); font-weight: 400;
+  padding: 8px 10px; display: grid; grid-template-columns: 22px minmax(0, 1fr) auto; gap: 8px; align-items: baseline;
+}
+.nav li button:hover { background: var(--green-soft); }
+.nav .n { font-family: var(--font-serial); color: var(--green); font-size: 13px; }
+.nav .t { font-size: 14px; }
+.nav .c { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.nav li.done .c { color: var(--green); font-weight: 700; }
+
+main { min-width: 0; display: grid; gap: 56px; }
+section.block { display: grid; gap: 28px; scroll-margin-top: 24px; }
+.block-head { display: grid; gap: 6px; border-bottom: 3px double var(--green); padding-bottom: 14px; }
+.block-head .eyebrow { font-family: var(--font-serial); font-weight: 400; color: #2F6B4F; letter-spacing: .12em; }
+h2 { font-family: var(--font-display); font-weight: 700; font-size: 24px; margin: 0; text-transform: uppercase; letter-spacing: .06em; color: var(--green-deep); text-wrap: balance; }
+.intro { margin: 0; max-width: 62ch; color: var(--muted); }
+
+.q { display: grid; gap: 10px; max-width: 680px; }
+.q-label { font-weight: 700; font-size: 16px; }
+.q-label .num { font-family: var(--font-serial); color: var(--green); font-weight: 400; margin-right: 8px; }
+.req { color: var(--coin); margin-left: 4px; }
+.hint { margin: 0; font-size: 14px; color: var(--muted); max-width: 62ch; }
+input[type="text"], input[type="email"], input[type="tel"], input[type="number"], input[type="date"], select, textarea {
+  font: inherit; color: var(--ink); background: var(--paper-2);
+  border: 1px solid var(--line); border-radius: 3px; padding: 10px 12px; width: 100%; min-width: 0;
+}
+input[type="number"] { max-width: 160px; }
+input[type="date"] { max-width: 220px; }
+textarea { resize: vertical; }
+.q.bad input[type="text"], .q.bad input[type="email"], .q.bad input[type="tel"], .q.bad input[type="number"],
+.q.bad input[type="date"], .q.bad select, .q.bad textarea { border-color: var(--danger); }
+.err { margin: 0; font-size: 14px; color: var(--danger); background: var(--danger-soft); border-radius: 3px; padding: 6px 10px; justify-self: start; }
+
+.opts { display: flex; flex-wrap: wrap; gap: 8px; }
+.opt, .opt-other {
+  display: inline-flex; align-items: center; gap: 8px; cursor: pointer;
+  border: 1px solid var(--line); background: var(--paper-2); border-radius: 3px; padding: 7px 14px; font-size: 15px;
+}
+.opt:has(input:checked), .opt-other:has(input:checked) { border-color: var(--green); background: var(--green-soft); }
+.opt:has(input:disabled) { opacity: .45; cursor: not-allowed; }
+.opt input, .opt-other input[type="radio"], .opt-other input[type="checkbox"] { accent-color: var(--green); margin: 0; }
+.opt-other { flex: 1 1 260px; padding: 4px 6px 4px 14px; }
+.opt-other label { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; white-space: nowrap; }
+.opt-other .other-text { border: 0; border-bottom: 1px solid var(--line); border-radius: 0; padding: 6px 8px; background: transparent; }
+
+.list3 { display: grid; gap: 8px; }
+.list3 div, .grp { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 10px; align-items: center; }
+.list3 span { font-family: var(--font-serial); color: var(--green); width: 1.5em; }
+.grp-wrap { display: grid; gap: 10px; }
+.grp { grid-template-columns: minmax(0, 200px) minmax(0, 1fr); }
+.grp label { font-size: 14px; color: var(--muted); }
+
+.project {
+  border: 1px solid var(--line); border-radius: 4px; background: var(--paper-2); padding: 18px; display: grid; gap: 12px;
+  box-shadow: inset 0 0 0 4px var(--paper-2), inset 0 0 0 5px var(--line);
+}
+.project h3 { margin: 0; font-family: var(--font-display); font-size: 17px; font-weight: 700; color: var(--green-deep); }
+.project h3 small { font-family: var(--font-body); font-size: 13px; font-weight: 400; color: var(--muted); }
+.project .grp textarea, .project .grp input { background: var(--paper); }
+
+.sk-wrap { display: grid; gap: 20px; }
+.sk-group { display: grid; gap: 8px; }
+.sk-group h3 { margin: 0; font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--green); font-weight: 700; }
+.sk-list { display: grid; gap: 6px; }
+.sk { display: grid; gap: 8px; }
+.sk > .opt { justify-self: start; }
+.sk-detail {
+  margin-left: 16px; padding: 12px 14px; border-left: 3px double var(--green); background: var(--paper-2); border-radius: 0 4px 4px 0;
+  display: grid; gap: 10px;
+}
+.sk-detail .row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+.sk-detail .lbl { font-size: 13px; color: var(--muted); min-width: 120px; }
+.pill { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; border: 1px solid var(--line); border-radius: 3px; padding: 4px 10px; cursor: pointer; }
+.pill:has(input:checked) { border-color: var(--green); background: var(--green-soft); }
+.pill input { accent-color: var(--green); margin: 0; }
+.sk-detail select { max-width: 280px; }
+.sk-other-name { max-width: 300px; }
+.empty { margin: 0; font-size: 14px; color: var(--muted); font-style: italic; }
+
+.langs-scroll { overflow-x: auto; }
+.langs { border-collapse: collapse; min-width: 520px; font-size: 14px; }
+.langs th, .langs td { border-bottom: 1px solid var(--line); padding: 8px 10px; text-align: center; }
+.langs th:first-child, .langs td:first-child { text-align: left; }
+.langs th { font-weight: 400; color: var(--muted); font-size: 13px; }
+.langs input[type="checkbox"] { accent-color: var(--green); width: 18px; height: 18px; }
+.langs input[type="text"] { padding: 6px 8px; max-width: 160px; }
+
+.links { display: grid; gap: 8px; }
+.links .grp label { color: var(--ink); }
+
+.consent { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 12px; align-items: start; cursor: pointer;
+  border: 1px solid var(--line); border-radius: 4px; background: var(--paper-2); padding: 14px 16px; }
+.consent:has(input:checked) { border-color: var(--green); background: var(--green-soft); }
+.consent input { accent-color: var(--green); width: 18px; height: 18px; margin: 3px 0 0; }
+.consent .ct { display: grid; gap: 4px; }
+.consent .tag { font-size: 12px; color: var(--muted); }
+.consent .tag.must { color: var(--coin); font-weight: 700; }
+
+.submit-row { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; border-top: 3px double var(--green); padding-top: 24px; }
+.submit-row p { margin: 0; font-size: 14px; color: var(--muted); flex: 1 1 260px; }
+#done {
+  border-radius: 6px; padding: 24px 24px 24px 104px; display: grid; gap: 8px; max-width: 680px; position: relative;
+  background: var(--paper-2); box-shadow: 0 0 0 1px var(--green), inset 0 0 0 5px var(--paper-2), inset 0 0 0 6px var(--green);
+}
+#done::before {
+  content: "1000"; position: absolute; left: 24px; top: 24px; width: 60px; height: 60px; border-radius: 50%;
+  display: grid; place-items: center; font: 700 15px var(--font-display); color: #3B2E0E;
+  background: radial-gradient(circle at 35% 30%, var(--coin-hi), #C9A24A 60%, #A8832F);
+  box-shadow: inset 0 0 0 3px rgba(255, 255, 255, .25);
+}
+#done h2 { font-size: 20px; }
+#done p { margin: 0; }
+
+@media (max-width: 860px) {
+  .layout { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+  aside.nav { position: static; }
+  .nav ol { display: flex; overflow-x: auto; gap: 6px; padding-bottom: 4px; }
+  .nav li button { grid-template-columns: auto auto auto; white-space: nowrap; border: 1px solid var(--line); background: var(--paper-2); }
+  .grp { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+}
+@media (max-width: 600px) {
+  header.note { padding: 52px 22px 48px; }
+  .note-body { grid-template-columns: minmax(0, 1fr); }
+  .seal { width: 96px; height: 96px; order: -1; }
+  .corner { font-size: 17px; }
+  .corner.serial { font-size: 10px; }
+  .corner.tl, .corner.bl { left: 20px; }
+  .corner.tr, .corner.br { right: 20px; }
+  #done { padding: 92px 20px 20px; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important; } }
+
+.layout{display:block;max-width:780px;margin:auto}aside.nav{display:none!important}.wrap{max-width:920px}.q{max-width:none}header.note{padding:52px 44px 48px;margin-bottom:32px}.mock-note .btns{display:none}.block-head .eyebrow{font-family:var(--font-body)}.optional-tag{font-size:12px;color:var(--muted);font-weight:400;margin-left:8px}details{border:1px solid var(--line);padding:12px 16px;margin-top:16px}summary{cursor:pointer;font-size:14px}details:not([open])> :not(summary){display:none!important}details .btns{margin-top:14px}.system-note{font-size:14px;color:var(--muted)}.intro,.hint{max-width:none}input[type="date"]{max-width:300px}main{gap:32px}h1{text-transform:none;letter-spacing:0}h2{letter-spacing:.02em}.req{font-family:var(--font-body)}
+@media(max-width:650px){header.note{padding:52px 20px 48px}.wrap{padding-block:16px 40px}.q-label{font-size:16px}section.block{gap:24px}main{gap:32px}}
+@media print{header.note .mock-note,aside.nav,.submit-row,details,.err{display:none!important}section.block{break-inside:auto}.q{break-inside:avoid}body{background:white}}
+/* Бегущая строка: справа на компьютере, внизу на телефоне */
+.wrap{padding-right:max(56px, env(safe-area-inset-right, 0px))}
+.ticker{position:fixed;top:0;bottom:0;right:0;width:34px;padding:0 env(safe-area-inset-right,0px) 0 0;margin:0;border:0;border-radius:0;
+  background:var(--green);color:var(--paper-2);overflow:hidden;z-index:20;cursor:pointer;box-shadow:inset 2px 0 0 var(--coin);text-transform:none;letter-spacing:0}
+.ticker:hover{background:var(--green-deep)}
+.ticker.done{background:linear-gradient(180deg,var(--coin-hi),var(--coin));color:#3B2E0E;box-shadow:inset 2px 0 0 var(--green)}
+.ticker-track{display:block;writing-mode:vertical-rl;white-space:nowrap;font:700 13px var(--font-body);letter-spacing:.12em;text-transform:uppercase;line-height:34px;animation:tickY 40s linear infinite}
+@keyframes tickY{from{transform:translateY(0)}to{transform:translateY(-50%)}}
+@media(max-width:650px){
+  .wrap{padding-right:max(16px, env(safe-area-inset-right, 0px));padding-bottom:72px}
+  .ticker{top:auto;left:0;width:auto;height:32px;padding:0 0 env(safe-area-inset-bottom,0px);box-shadow:inset 0 2px 0 var(--coin)}
+  .ticker.done{box-shadow:inset 0 2px 0 var(--green)}
+  .ticker-track{display:inline-block;writing-mode:horizontal-tb;line-height:32px;font-size:12px;animation-name:tickX;animation-duration:30s}
+  @keyframes tickX{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+}
+@media(prefers-reduced-motion:reduce){.ticker-track{animation:none}}
+@media print{.ticker{display:none!important}}.restored-note{margin:0;padding:10px 14px;border:1px solid var(--green);border-radius:3px;background:var(--green-soft);font-size:14px}
+@media(min-width:940px){.wrap{padding-right:max(16px, env(safe-area-inset-right, 0px))}.ticker{right:auto;left:calc(50% + 412px)}}[hidden]{display:none!important}.main-details{display:grid;gap:12px}.main-details .sk-detail{margin-left:0}.sk-title{font-weight:700;color:var(--green-deep)}
+
+:root{--paper:#f8f0dc;--paper-2:#fff9eb;--green:#123f2b;--font-display:Georgia,serif}
+body{margin:0;background:radial-gradient(#9e784c18 .7px,transparent .8px) 0 0/4px 4px,#f8f0dc;color:#173b29}
+header.note,body>main{background:#fff9ea;border:6px double #345338;border-radius:3px;outline:1px solid #385d44;outline-offset:3px;box-shadow:inset 0 0 0 5px #f9f2db,inset 0 0 0 6px #436747,0 8px 28px #44371117}
+header.note{border:clamp(12px,2vw,26px) solid transparent;border-image:url(../../assets/art.png) 51 round;box-shadow:none;outline:none;background:repeating-radial-gradient(ellipse at 100% 0%,transparent 0 5px,#4867350d 5px 6px),#fff9ea}
+.note-body svg.seal{display:none}
+.note-body:after{content:"";width:clamp(230px,31vw,370px);aspect-ratio:910/650;background:url("../../assets/art.png") 88.82% 33.42%/168.79% auto;clip-path:ellipse(49% 48%);justify-self:center}
+h1,h2,.note-text h1{color:#103a24;font-family:Georgia,serif}
+h1,.note-text h1{font-size:clamp(32px,4.4vw,59px);line-height:1.05;letter-spacing:-.035em}
+body>main h2,.block-head{border-top:4px double #48674e;padding-top:20px}
+body>main h1:before{content:"М";display:block;width:65px;line-height:65px;text-align:center;border:5px double;border-radius:50%;margin-bottom:18px;font-size:46px;background:#efce83}
+body>main{padding:clamp(22px,5vw,60px);margin:25px auto;box-sizing:border-box;width:calc(100% - 30px)}
+input,textarea,select{accent-color:#173e2c}
+textarea,input[type=text],input[type=email],input[type=tel]{background:#fffdf6;border-radius:4px;border-color:#82947b}
+button.primary{background:#123f2b;color:#fff9e8}
+@media(max-width:790px){.note-body{grid-template-columns:1fr}.note-body:after{width:min(250px,100%)}header.note{padding:48px 18px}.corner.serial{font-size:10px}.wrap{padding-inline:13px}}
+</style></head><body>
+<button type="button" class="ticker" id="ticker" aria-live="polite"><span class="ticker-track" aria-hidden="true"><span id="tickerA"></span><span id="tickerB"></span></span></button>
+
+<div class="wrap">
+  <header class="note">
+    <span class="corner tl serial" aria-hidden="true">ОД 2026 0001 А</span>
+    <span class="corner tr" aria-hidden="true">1000</span>
+    <span class="corner bl" aria-hidden="true">1000</span>
+    <span class="corner br serial" aria-hidden="true">АНКЕТА № 0001</span>
+    <div class="note-body">
+      <div class="note-text">
+        <div class="eyebrow">Игра «От идеи до денег» · версия 5</div>
+        <h1>Анкета участника</h1>
+        <p class="lead">Основа игры — уникальный код человека, уникальные навыки, команда и система. Заполните анкету по порядку сверху вниз. Поля со звёздочкой обязательны, остальные — по желанию. Расскажите о том, что делали сами на практике.</p>
+      </div>
+      <svg class="seal" viewBox="0 0 120 120" aria-hidden="true">
+        <defs><path id="sealRing" d="M60,60 m-39,0 a39,39 0 1,1 78,0 a39,39 0 1,1 -78,0"></path></defs>
+        <circle class="teeth" cx="60" cy="60" r="55" fill="none"></circle>
+        <circle cx="60" cy="60" r="49" fill="none"></circle>
+        <circle cx="60" cy="60" r="28" fill="none"></circle>
+        <text class="ring"><textPath href="#sealRing">ОТ ИДЕИ ДО ДЕНЕГ · КОМАНДНАЯ ИГРА ·</textPath></text>
+        <text class="mid" x="60" y="67" text-anchor="middle">ОД</text>
+      </svg>
+    </div>
+    <div class="mock-note">
+      <p><strong>Сохранение на вашем устройстве.</strong> Ответы не отправляются в сеть. В конце сохраните файл анкеты. Дата рождения и полные ответы относятся к закрытой базе; публичная часть формируется отдельно по ID.</p>
+      <div class="btns">
+        <button type="button" id="fillBtn">Заполнить примером</button>
+        <button type="button" id="clearBtn">Очистить</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="nav" aria-label="Блоки анкеты">
+      <div class="total">
+        <span id="totalText">Заполнено обязательных полей: 0 из 0</span>
+        <div class="bar"><i id="totalBar"></i></div>
+      </div>
+      <ol id="navList"></ol>
+    </aside>
+
+    <main>
+      <form id="form" novalidate></form>
+      <section id="done" hidden aria-live="polite">
+        <h2>Анкета заполнена</h2>
+        <p>Обязательные поля заполнены. Файл Excel с ответами сохранён в папку «Загрузки» вашего компьютера (имя начинается с anketa-). Отправьте его организатору, например в Telegram. Следующий шаг — обязательное собеседование с фасилитатором: он познакомится с вами и уточнит ответы.</p>
+        <p>Ничего не отправлено организатору автоматически. Не размещайте полный файл анкеты в публичном доступе.</p>
+      </section>
+    </main>
+  </div>
+</div>
+
+<script>
+const YEARS = ['Меньше 1 года', 'От 1 до менее 3 лет', 'От 3 до менее 7 лет', '7 лет и больше'];
+const LEVELS = ['пробовал(а) несколько раз', 'делаю сам(а), уверенно', 'могу научить других', 'руководил(а) этим направлением'];
+const SKILLS = [
+  ['Работа с людьми', ['Продажи', 'Переговоры', 'Выступления перед людьми', 'Обучение, наставничество', 'Ведение встреч и групп', 'Подбор людей', 'Руководство командой', 'Работа с клиентами и поддержка']],
+  ['Создание', ['Тексты', 'Дизайн', 'Видео, монтаж', 'Фото', 'Звук, музыка', 'Программирование', 'Создание продукта или услуги', 'Ручная работа, производство']],
+  ['Организация', ['Планирование', 'Ведение проектов', 'Логистика, закупки', 'Финансы, бюджет', 'Бухгалтерия', 'Юридические вопросы', 'Организация мероприятий']],
+  ['Продвижение', ['Соцсети', 'Реклама', 'Контент', 'Поисковое продвижение', 'Рассылки', 'Бренд', 'Сообщества']],
+  ['Анализ', ['Таблицы (Excel, Google Таблицы)', 'Работа с данными', 'Исследования рынка и клиентов', 'Стратегия']]
+];
+const LANG_USES = ['переписка', 'переговоры', 'выступления', 'тексты'];
+const IDEA_SHOWN = { id: 'stage', not: ['Идеи нет'] };
+
+const BLOCKS = [
+  { id: 'b1', title: 'О вас и вашем уникальном коде', time: '3 мин', fields: [
+    { id: 'name', type: 'text', label: 'Фамилия и имя', req: true },
+    { id: 'call', type: 'text', label: 'Как к вам обращаться' },
+    { id: 'dob', type: 'date', label: 'Полная дата рождения — день, месяц и год', req: true, hint: 'Нужна для расчёта вашего уникального кода по авторскому скрипту и для проверки возраста 18+. Дата рождения хранится в закрытой части и не включается в публичный профиль по ID. Расчёт выполняется отдельно у организатора.' },
+    { id: 'city', type: 'text', label: 'Страна и город', req: true },
+    { id: 'tz', type: 'text', label: 'Часовой пояс или город для согласования времени', placeholder: 'Например: Москва, Иерусалим, Europe/Moscow' },
+    { id: 'email', type: 'email', label: 'Email' },
+    { id: 'phone', type: 'tel', label: 'Телефон' },
+    { id: 'tg', type: 'text', label: 'Telegram', placeholder: '@имя' },
+    { id: 'channel', type: 'radio', label: 'Как с вами удобнее связаться', req: true, hint: 'Заполните хотя бы один контакт выше и выберите его здесь.', options: ['Telegram', 'Телефон', 'Email'], other: true }
+  ]},
+  { id: 'b2', title: 'Реальные проекты', time: '10 мин',
+    intro: 'Здесь важно то, что вы делали сами. Проект — любое дело с результатом: работа, свой бизнес, заказ, мероприятие, волонтёрство, ремонт, семейное дело.',
+    fields: [
+    { id: 'now', type: 'textarea', label: 'Чем вы занимаетесь сейчас?', req: true, rows: 2 },
+    { id: 'status', type: 'checkbox', label: 'Ваше положение сейчас', req: true, options: ['Свой бизнес / предприниматель', 'Фриланс / самозанятый', 'Работаю по найму', 'Руковожу людьми', 'Учусь', 'Ищу работу'], other: true },
+    { id: 'years', type: 'radio', label: 'Сколько лет вы работаете в своей сфере?', req: true, options: ['Меньше 1 года', 'От 1 до менее 3 лет', 'От 3 до менее 7 лет', 'От 7 до менее 15 лет', '15 лет и больше'] },
+    { id: 'projects', type: 'projects', label: 'Проекты и дела, которые вы выполняли лично', req: true, hint: 'Первый пример обязателен, ещё два — по желанию. Укажите реальную работу, заказ, своё дело, волонтёрство или семейную задачу. Учёба и изучение темы сами по себе не заменяют выполненного дела.' },
+    { id: 'proud', type: 'textarea', label: 'Каким проектом вы гордитесь больше всего и почему?', req: true },
+    { id: 'fail', type: 'textarea', label: 'Какой проект не получился? Что вы из этого поняли?', req: true, hint: 'Провал — нормальная часть опыта. Нам важно, что вы из него вынесли.' },
+    { id: 'money', type: 'radio', label: 'Доводили ли вы дело до денег?', req: true, options: ['Да, несколько раз', 'Да, один раз', 'Пробовал(а), не получилось', 'Нет'] },
+    { id: 'moneyHow', type: 'group', label: 'Как это было?', showIf: { id: 'money', any: ['Да, несколько раз', 'Да, один раз'] },
+      sub: [{ id: 'mh_what', label: 'Что продавали' }, { id: 'mh_who', label: 'Кому' }, { id: 'mh_first', label: 'Как нашли первых покупателей' }] },
+    { id: 'team', type: 'radio', label: 'Собирали ли вы команду сами?', req: true, options: ['Да, собирал(а) и руководил(а)', 'Да, собирал(а), но руководил другой', 'Нет'] }
+  ]},
+  { id: 'b3', title: 'Уникальные навыки из реального опыта', time: '8 мин',
+    intro: 'Отмечайте только то, что вы делали на практике: на работе, в своём деле, на заказ, в волонтёрстве. То, что вы только изучали на курсах или в институте, здесь не указывайте.',
+    fields: [
+    { id: 'skills', type: 'skills', label: 'Отметьте навыки, которые вы применяли на деле', req: true, hint: 'Отметьте всё, что делали на практике. Подробности спросим только про главные навыки в следующем вопросе.' },
+    { id: 'pick2', type: 'pick2', label: 'Один или два ваших главных навыка', req: true, hint: 'Выберите один или два из отмеченных. Для каждого укажите, сколько лет применяли, уровень и короткий пример из жизни.' },
+    { id: 'tools', type: 'textarea', label: 'Какие программы и сервисы вы используете в работе?', rows: 2, placeholder: 'Например: CRM, Notion, Тильда, 1С, Figma, Битрикс24' },
+    { id: 'langs', type: 'langs', label: 'Языки, на которых вы реально работали' },
+    { id: 'self', type: 'textarea', label: 'Чему вы научились сами, на практике, без курсов?' },
+    { id: 'weak', type: 'list3', label: 'Чего вы не умеете и честно отдали бы другому?', req: true, hint: 'Это не минус. В игре каждый работает на своей сильной стороне, остальное берут на себя другие.' }
+  ]},
+  { id: 'b4', title: 'Команда', time: '', intro: 'Как вам интересно взаимодействовать с другими. Команды формируются на сессии вокруг выбранной идеи.', fields: [
+    { id: 'teamInterest', type: 'textarea', label: 'Что вас привлекает в работе в команде и как вам интересно взаимодействовать с другими?', req: true, rows: 3 },
+    { id: 'role', type: 'checkbox', label: 'Какие задачи вам интересно брать в команде?', req: true, hint: 'Можно несколько. Это ваш интерес, а не самостоятельное назначение расчётной роли.', options: ['Придумываю идеи', 'Выстраиваю порядок и структуру', 'Делаю, запускаю, двигаю', 'Продаю, считаю деньги', 'Всё понемногу', 'Затрудняюсь ответить'] },
+    { id: 'complement', type: 'textarea', label: 'Чем ваши навыки могут дополнить других в команде?', req: true, rows: 2 },
+    { id: 'values', type: 'checkbox', label: 'Какие условия особенно важны для вас в команде?', hint: 'Можно несколько.', options: ['Честность', 'Скорость', 'Качество', 'Уважение', 'Результат', 'Свобода'], other: true },
+    { id: 'hinder', type: 'textarea', label: 'Что вам мешает работать в команде?', rows: 2 },
+    { id: 'conflict', type: 'checkbox', label: 'Как вы ведёте себя в споре?', req: true, options: ['Говорю прямо', 'Стараюсь сгладить', 'Отхожу в сторону', 'Ищу общее решение'], other: true },
+    { id: 'decide', type: 'checkbox', label: 'Как вы принимаете решения?', req: true, options: ['Быстро, по ощущению', 'Долго, всё взвешиваю', 'Советуюсь с другими', 'Пробую и смотрю'] },
+    { id: 'critique', type: 'textarea', label: 'Как вы относитесь к критике?', rows: 2 }
+  ]},
+  { id: 'bSystem', title: 'Система выполнения заданий', time: '',
+    intro: 'В игре есть общая последовательность: идея → структура → действие → монетизация. Здесь важно понять, как вам интересно получать задания, выполнять свою часть и передавать результат дальше.', fields: [
+    { id: 'systemInterest', type: 'textarea', label: 'Что вам интересно в работе по общей системе заданий? Что привлекает, а что вызывает вопросы?', req: true, rows: 3 },
+    { id: 'taskFormat', type: 'checkbox', label: 'Как вам удобнее получать задачу?', req: true, hint: 'Можно несколько.', options: ['Короткая цель и свобода действий', 'Письменные шаги и порядок', 'Пример готового результата', 'Обсуждение с ответственным', 'Вместе с другим участником'], other: true },
+    { id: 'systemExample', type: 'textarea', label: 'Приведите реальный пример работы по общим правилам: что было вашей частью и какой результат вы передали дальше?', rows: 3, hint: 'По желанию. Если такого опыта нет, так и напишите.' },
+    { id: 'systemBlocker', type: 'textarea', label: 'Что вы обычно делаете, если задача непонятна, срок сдвигается или не хватает ресурса?', req: true, rows: 3 },
+    { id: 'systemReady', type: 'radio', label: 'Как вы относитесь к работе в общей системе: договорённости, сроки, критерии результата и передача следующему участнику?', req: true, options: ['Мне интересно так работать', 'Готов(а) попробовать, если правила понятны', 'Нужна помощь в освоении такого порядка', 'Мне такой формат пока не подходит'] }
+  ]},
+  { id: 'b5', title: 'Цели и идея', time: '5 мин', fields: [
+    { id: 'why', type: 'textarea', label: 'Почему вы хотите участвовать в игре?', req: true },
+    { id: 'want', type: 'checkbox', label: 'Что вы хотите получить?', req: true, hint: 'Можно несколько.', options: ['Понять свою сильную сторону', 'Найти команду', 'Найти партнёра', 'Запустить свой проект', 'Поработать в чужом проекте', 'Получить опыт', 'Просто интересно'], other: true },
+    { id: 'captain', type: 'radio', label: 'Хотите ли вы стать капитаном — предложить для игры свою идею или задачу?', req: true, options: ['Да, у меня есть задача', 'Возможно', 'Нет, хочу работать в команде другого'] },
+    { id: 'stage', type: 'radio', label: 'На какой стадии ваша идея?', req: true, options: ['Идеи нет', 'Есть мысль', 'Проверяю, говорю с людьми', 'Есть первые покупатели', 'Уже приносит деньги'] },
+    { id: 'idea', type: 'text', label: 'Ваша идея одним предложением', showIf: IDEA_SHOWN },
+    { id: 'forwhom', type: 'group', label: 'Для кого она и какую проблему решает?', showIf: IDEA_SHOWN,
+      sub: [{ id: 'fw_who', label: 'Для кого' }, { id: 'fw_problem', label: 'Какая проблема' }] },
+    { id: 'obstacle', type: 'textarea', label: 'Что вам сейчас больше всего мешает?', rows: 2 },
+    { id: 'year', type: 'textarea', label: 'Что должно измениться у вас через год?', rows: 2 }
+  ]},
+  { id: 'b6', title: 'Участие', time: '2 мин', fields: [
+    { id: 'hours', type: 'number', label: 'Сколько часов в неделю вы готовы отдавать проекту?', req: true },
+    { id: 'format', type: 'radio', label: 'Как вам удобнее участвовать?', req: true, options: ['Очно', 'Онлайн', 'Всё равно'] },
+    { id: 'help', type: 'checkbox', label: 'Чем, кроме времени, вы готовы помочь команде?', options: ['Навыками', 'Знакомствами', 'Оборудованием, помещением'], other: true },
+    { id: 'video', type: 'text', label: 'Видео о себе на 1 минуту', placeholder: 'Ссылка на видео', hint: 'По желанию, для знакомства с фасилитатором. В публичный профиль не входит.' },
+    { id: 'source', type: 'text', label: 'Откуда вы узнали об игре?' }
+  ]},
+  { id: 'b7', title: 'Партнёрство', time: 'по желанию', optional: true,
+    intro: 'Если вы ищете партнёра или поддержку для своего проекта либо хотите участвовать в чужих проектах или поддерживать их — заполните этот раздел. Если нет — пропустите. Пароли и доступ к аккаунтам не нужны. Эти сведения относятся к закрытой части. Публичная часть хранится под ID; имя, контакты, дата рождения, ссылки и видео в неё не включаются.',
+    fields: [
+    { id: 'socials', type: 'links', label: 'Соцсети и площадки', items: ['Telegram — профиль, канал, группа', 'ВКонтакте', 'Одноклассники', 'Дзен', 'Rutube', 'TenChat', 'YouTube', 'Instagram', 'Facebook', 'LinkedIn', 'TikTok', 'X (Twitter)', 'Threads', 'Другие площадки — название и ссылка'] },
+    { id: 'messengers', type: 'links', label: 'Мессенджеры', items: ['WhatsApp', 'Viber', 'Другой'] },
+    { id: 'works', type: 'links', label: 'Ваши работы', items: ['Сайт (личный или проекта)', 'Портфолио (Behance, GitHub и др.)', 'Статьи, блог'] },
+    { id: 'best', type: 'textarea', label: 'Какие страницы лучше всего показывают ваш опыт?', rows: 2 }
+  ]},
+  { id: 'b8', title: 'Согласия', time: '2 мин',
+    intro: 'Дата рождения, контакты и полные ответы предназначены для закрытой базы на компьютере без подключения к сети. Внешнему ИИ дата рождения и таблица соответствия ID человеку не передаются. Каждое согласие — отдельный документ, полные тексты появятся после проверки юристом. Галочки заранее не стоят.',
+    fields: [
+    { id: 'c_data', type: 'consent', req: true, label: 'Согласен(на) на обработку моих данных: полной даты рождения (для расчёта кода по авторской методике и проверки возраста 18+), ответов анкеты и контактов — для допуска к игре, собеседования и подбора команды. Полный текст — в отдельном документе.' },
+    { id: 'c_rec', type: 'consent', label: 'Согласен(на) на внутреннюю видео- и аудиозапись собеседования и игры. Записи не публикуются.' },
+    { id: 'c_ai', type: 'consent', req: true, label: 'Понимаю, что ИИ-помощники входят в формат игры. Код рассчитывается авторским скриптом, а решения принимают люди. Дата рождения и контакты внешнему ИИ не передаются.' },
+    { id: 'c_news', type: 'consent', label: 'Хочу получать новости о следующих играх.' },
+    { id: 'c_show', type: 'consent', label: 'Согласен(на), чтобы другие участники видели мой профиль под номером (ID) — без имени, даты рождения, контактов, ссылок и видео.' },
+    
+    { id: 'c_test', type: 'consent', req: true, label: 'Я понимаю, что это не психологический тест, а игра с работой в команде.' },
+    { id: 'extra', type: 'textarea', label: 'Что ещё вы хотите рассказать?' }
+  ]}
+];
+
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const $ = id => document.getElementById(id);
+const val = id => ($('f_' + id) ? $('f_' + id).value : '').trim();
+const checkedIn = name => [...document.querySelectorAll('input[name="' + name + '"]:checked')];
+let tried = false;
+let pickKey = null;
+
+function optsHtml(f, type) {
+  let h = f.options.map((o, i) =>
+    '<label class="opt"><input type="' + type + '" name="' + f.id + '" id="f_' + f.id + '_' + i + '" value="' + esc(o) + '"><span>' + esc(o) + '</span></label>').join('');
+  if (f.other) {
+    h += '<div class="opt-other"><label><input type="' + type + '" name="' + f.id + '" id="f_' + f.id + '_o" value="__other"><span>Другое:</span></label>' +
+      '<input type="text" class="other-text" id="f_' + f.id + '_ot" data-for="f_' + f.id + '_o" aria-label="Свой вариант"></div>';
+  }
+  return '<div class="opts">' + h + '</div>';
+}
+
+function grpHtml(sub, multiline) {
+  return '<div class="grp-wrap">' + sub.map(s =>
+    '<div class="grp"><label for="f_' + s.id + '">' + esc(s.label) + '</label>' +
+    (s.area || multiline ? '<textarea id="f_' + s.id + '" rows="2"></textarea>' : '<input type="text" id="f_' + s.id + '">') + '</div>').join('') + '</div>';
+}
+
+function controlHtml(f) {
+  const ph = f.placeholder ? ' placeholder="' + esc(f.placeholder) + '"' : '';
+  switch (f.type) {
+    case 'text': case 'email': case 'tel':
+      return '<input type="' + f.type + '" id="f_' + f.id + '"' + ph + '>';
+    case 'number':
+      return '<input type="number" min="1" max="80" id="f_' + f.id + '" inputmode="numeric">';
+    case 'date': {
+      const today = new Date().toISOString().slice(0, 10);
+      return '<input type="date" id="f_' + f.id + '" min="1900-01-01" max="' + today + '">';
+    }
+    case 'textarea':
+      return '<textarea id="f_' + f.id + '" rows="' + (f.rows || 3) + '"' + ph + '></textarea>';
+    case 'select':
+      return '<select id="f_' + f.id + '"><option value="">Выберите</option>' + f.options.map(o => '<option>' + esc(o) + '</option>').join('') + '</select>';
+    case 'radio': return optsHtml(f, 'radio');
+    case 'checkbox': return optsHtml(f, 'checkbox');
+    case 'list3':
+      return '<div class="list3">' + [0, 1, 2].map(k => '<div><span>' + (k + 1) + '.</span><input type="text" id="f_' + f.id + '_' + k + '" aria-label="Пункт ' + (k + 1) + '"></div>').join('') + '</div>';
+    case 'group': return grpHtml(f.sub);
+    case 'links':
+      return '<div class="links">' + grpHtml(f.items.map((t, i) => ({ id: f.id + '_' + i, label: t }))) + '</div>';
+    case 'projects':
+      return [1, 2, 3].map(p =>
+        '<div class="project"><h3>Проект ' + p + (p === 1 ? ' <small>— обязательно</small>' : ' <small>— по желанию</small>') + '</h3>' +
+        grpHtml([
+          { id: 'pr' + p + '_what', label: 'Что это было (одной фразой)' },
+          { id: 'pr' + p + '_when', label: 'Когда и сколько длилось' },
+          { id: 'pr' + p + '_did', label: 'Что вы делали лично', area: true },
+          { id: 'pr' + p + '_team', label: 'Сколько человек в команде, кем были вы' },
+          { id: 'pr' + p + '_result', label: 'Результат (цифры, если есть)', area: true }
+        ]) + '</div>').join('');
+    case 'skills':
+      return '<div class="sk-wrap">' + SKILLS.map(([g, items], gi) =>
+        '<div class="sk-group"><h3>' + esc(g) + '</h3><div class="sk-list">' +
+        items.map((it, ii) => skillHtml('sk' + gi + '_' + ii, it)).join('') + '</div></div>').join('') +
+        '<div class="sk-group"><h3>Другое</h3><div class="sk-list">' + skillHtml('skx', null) + '</div></div></div>';
+    case 'pick2':
+      return '<div class="opts" id="pick2box"></div>';
+    case 'langs':
+      return '<div class="langs-scroll"><table class="langs"><thead><tr><th>Язык</th>' + LANG_USES.map(u => '<th>' + u + '</th>').join('') + '</tr></thead><tbody>' +
+        [['ru', 'Русский'], ['en', 'Английский'], ['ot', null]].map(([k, n]) =>
+          '<tr><td>' + (n ? n : '<input type="text" id="f_lang_ot_n" placeholder="Другой язык" aria-label="Другой язык">') + '</td>' +
+          LANG_USES.map((u, i) => '<td><input type="checkbox" name="lang_' + k + '" id="f_lang_' + k + '_' + i + '" value="' + u + '" aria-label="' + (n || 'Другой язык') + ': ' + u + '"></td>').join('') + '</tr>').join('') +
+        '</tbody></table></div>';
+    case 'consent':
+      return '<label class="consent"><input type="checkbox" id="f_' + f.id + '"><span class="ct"><span>' + esc(f.label) + '</span>' +
+        '<span class="tag' + (f.req ? ' must' : '') + '">' + (f.req ? 'Обязательно' : 'По желанию') + '</span></span></label>';
+  }
+  return '';
+}
+
+function skillHtml(sid, name) {
+  const head = name
+    ? '<label class="opt"><input type="checkbox" class="sk-cb" id="' + sid + '" value="' + esc(name) + '"><span>' + esc(name) + '</span></label>'
+    : '<div class="row"><label class="opt"><input type="checkbox" class="sk-cb" id="' + sid + '" value="Другое"><span>Свой навык:</span></label><input type="text" class="sk-other-name" id="skx_n" data-for="skx" placeholder="Название навыка" aria-label="Свой навык"></div>';
+  return '<div class="sk">' + head +
+    '<div class="sk-detail" id="' + sid + '_d" hidden>' +
+      '<div class="row"><span class="lbl">Сколько лет применяли</span>' +
+        YEARS.map((y, k) => '<label class="pill"><input type="radio" name="' + sid + '_y" id="' + sid + '_y' + k + '" value="' + y + '"><span>' + y + '</span></label>').join('') + '</div>' +
+      '<div class="row"><span class="lbl">Уровень</span><select id="' + sid + '_l" aria-label="Уровень"><option value="">Выберите уровень</option>' + LEVELS.map(l => '<option>' + l + '</option>').join('') + '</select></div>' +
+      '<div class="row"><span class="lbl">Пример</span><input type="text" id="' + sid + '_e" placeholder="Где и что сделали" style="flex:1 1 220px"></div>' +
+    '</div></div>';
+}
+
+function render() {
+  const form = $('form');
+  form.innerHTML = BLOCKS.map((b, bi) =>
+    '<section class="block" id="' + b.id + '"><div class="block-head"><div class="eyebrow">Блок ' + (bi + 1) + ' из ' + BLOCKS.length + '</div>' +
+    '<h2>' + esc(b.title) + '</h2>' + (b.intro ? '<p class="intro">' + esc(b.intro) + '</p>' : '') + '</div>' +
+    b.fields.map((f, qi) => {
+      const num = (bi + 1) + '.' + (qi + 1);
+      const head = f.type === 'consent'
+        ? '<div class="q-label"><span class="num">' + num + '</span></div>'
+        : '<div class="q-label"><span class="num">' + num + '</span>' + esc(f.label) + (f.req ? '<span class="req" aria-label="обязательно">*</span>' : '<span class="optional-tag">по желанию</span>') + '</div>';
+      return '<div class="q" id="q_' + f.id + '">' + head + (f.hint ? '<p class="hint">' + esc(f.hint) + '</p>' : '') +
+        controlHtml(f) + '<p class="err" id="err_' + f.id + '" hidden></p></div>';
+    }).join('') + '</section>').join('') +
+    '<div class="submit-row"><button type="submit" class="primary">Проверить и сохранить анкету</button><p>Одна проверка в конце. Если обязательное поле пропущено, страница покажет его. Ответы сохраняются файлом Excel в папку «Загрузки».</p></div>';
+
+  $('navList').innerHTML = BLOCKS.map((b, bi) =>
+    '<li id="nav_' + b.id + '"><button type="button" data-go="' + b.id + '"><span class="n">' + (bi + 1) + '</span><span class="t">' + esc(b.title) + '</span><span class="c" id="navc_' + b.id + '"></span></button></li>').join('');
+}
+
+function shown(f) {
+  if (!f.showIf) return true;
+  const r = checkedIn(f.showIf.id)[0];
+  const v = r ? r.value : '';
+  if (f.showIf.any) return f.showIf.any.includes(v);
+  return v !== '' && !f.showIf.not.includes(v);
+}
+
+function checkedSkills() {
+  return [...document.querySelectorAll('.sk-cb:checked')].map(cb => cb.id === 'skx' ? ($('skx_n').value.trim() || 'Свой навык') : cb.value);
+}
+
+function age(v,now=new Date()) {
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(v)) return null;
+  const [y,m,d]=v.split('-').map(Number);const check=new Date(0);check.setUTCFullYear(y,m-1,d);
+  if(y<1||check.getUTCFullYear()!==y||check.getUTCMonth()!==m-1||check.getUTCDate()!==d)return null;
+  let a=now.getFullYear()-y;if(now.getMonth()+1<m||(now.getMonth()+1===m&&now.getDate()<d))a--;return a;
+}
+
+function otherMissing(name) {
+  const o = checkedIn(name).find(i => i.value === '__other');
+  return o && !val(name + '_ot');
+}
+
+function valid(f) {
+  switch (f.type) {
+    case 'text': case 'textarea': case 'tel': case 'select':
+      return val(f.id) ? '' : 'Заполните это поле';
+    case 'email':
+      if (!val(f.id)) return 'Заполните это поле';
+      return /^\S+@\S+\.\S+$/.test(val(f.id)) ? '' : 'Проверьте адрес почты: в нём должны быть @ и точка';
+    case 'number': {
+      const n = Number(val(f.id));
+      return n > 0 && n <= 80 ? '' : 'Укажите число часов от 1 до 80';
+    }
+    case 'date': {
+      if (!val(f.id)) return 'Укажите дату рождения';
+      const a = age(val(f.id));
+      if (a === null || a < 0 || a > 130) return 'Проверьте дату рождения';
+      return a < 18 ? 'Участвовать можно с 18 лет' : '';
+    }
+    case 'radio':
+      if(f.id==='channel'&&checkedIn('channel').length){const ch=checkedIn('channel')[0].value;const target={'Telegram':'tg','Телефон':'phone','Email':'email'}[ch];if(target&&!val(target))return 'Заполните выбранный контакт выше';if(target==='email'&&!/^\S+@\S+\.\S+$/.test(val('email')))return 'Проверьте email';}
+      if (!checkedIn(f.id).length) return 'Выберите вариант';
+      return otherMissing(f.id) ? 'Напишите свой вариант' : '';
+    case 'checkbox':
+      if (!checkedIn(f.id).length) return 'Отметьте хотя бы один вариант';
+      return otherMissing(f.id) ? 'Напишите свой вариант' : '';
+    case 'list3':
+      return val(f.id + '_0') ? '' : 'Укажите хотя бы один пункт';
+    case 'projects':
+      return ['what', 'did', 'result'].every(k => val('pr1_' + k)) ? '' : 'Опишите хотя бы первый проект: что это было, что делали лично и какой результат';
+    case 'skills': {
+      const cbs = [...document.querySelectorAll('.sk-cb:checked')];
+      if (!cbs.length) return 'Отметьте хотя бы один навык, который применяли на деле';
+
+
+      if (cbs.some(cb => cb.id === 'skx') && !$('skx_n').value.trim()) return 'Напишите название своего навыка';
+      return '';
+    }
+    case 'pick2': {
+      if (!checkedSkills().length) return 'Сначала отметьте навыки в вопросе 3.1';
+      const pk = checkedIn('pick2').map(i => i.value); if (pk.length < 1 || pk.length > 2) return 'Выберите один или два навыка'; const miss = pk.find(n => { const cb = skillBoxByName(n); return !cb || !checkedIn(cb.id + '_y').length || !$(cb.id + '_l').value || !$(cb.id + '_e').value.trim(); }); return miss ? 'Для навыка «' + miss + '» укажите, сколько лет применяли, уровень и пример' : '';
+    }
+    case 'consent':
+      return $('f_' + f.id).checked ? '' : (f.id === 'c_data' ? 'Без этого согласия участие невозможно' : 'Отметьте, чтобы продолжить');
+  }
+  return '';
+}
+
+function skillName(cb) { return cb.id === 'skx' ? ($('skx_n').value.trim() || 'Свой навык') : cb.value; }
+function skillBoxByName(n) { return [...document.querySelectorAll('.sk-cb:checked')].find(cb => skillName(cb) === n); }
+function placeMainDetails() {
+  let box = $('mainDetails');
+  if (!box) { box = document.createElement('div'); box.id = 'mainDetails'; box.className = 'main-details'; $('pick2box').after(box); }
+  const picked = new Set(checkedIn('pick2').map(i => i.value));
+  document.querySelectorAll('.sk-cb').forEach(cb => {
+    const d = $(cb.id + '_d'); if (!d) return;
+    let title = d.querySelector('.sk-title');
+    if (!title) { title = document.createElement('div'); title.className = 'sk-title'; d.prepend(title); }
+    title.textContent = skillName(cb);
+    const main = cb.checked && picked.has(skillName(cb));
+    if (main) { if (d.parentNode !== box) box.appendChild(d); d.hidden = false; }
+    else { const home = cb.closest('.sk'); if (d.parentNode !== home) home.appendChild(d); d.hidden = true; }
+  });
+}
+function updatePick2() {
+  const box = $('pick2box');
+  const names = checkedSkills();
+  const key = names.join('|');
+  if (key !== pickKey) {
+    const prev = new Set(checkedIn('pick2').map(i => i.value));
+    box.innerHTML = names.length
+      ? names.map((n, i) => '<label class="opt"><input type="checkbox" name="pick2" id="f_pick2_' + i + '" value="' + esc(n) + '"' + (prev.has(n) ? ' checked' : '') + '><span>' + esc(n) + '</span></label>').join('')
+      : '<p class="empty">Сначала отметьте навыки в вопросе 3.1 — они появятся здесь.</p>';
+    pickKey = key;
+  }
+  const picked = checkedIn('pick2').length;
+  box.querySelectorAll('input').forEach(i => { i.disabled = !i.checked && picked >= 2; });
+}
+
+function refresh() {
+
+  updatePick2();
+  placeMainDetails();
+  let needAll = 0, okAll = 0;
+  BLOCKS.forEach(b => {
+    let need = 0, ok = 0;
+    b.fields.forEach(f => {
+      const q = $('q_' + f.id);
+      const s = shown(f);
+      const label=q.querySelector('.q-label'); if(label){label.id='label_'+f.id;const control=q.querySelector('#f_'+f.id);if(control){control.setAttribute('aria-labelledby',label.id);control.setAttribute('aria-required',String(!!f.req));}}
+      q.hidden = !s;
+      if (f.max) {
+        const ins = [...document.querySelectorAll('input[name="' + f.id + '"]')];
+        const n = ins.filter(i => i.checked).length;
+        ins.forEach(i => { i.disabled = !i.checked && n >= f.max; });
+      }
+      if (!s || !f.req) return;
+      need++;
+      const e = valid(f);
+      if (!e) ok++;
+      const er = $('err_' + f.id);
+      if (tried && e) { er.textContent = e; er.hidden = false; q.classList.add('bad'); }
+      else { er.hidden = true; q.classList.remove('bad'); }
+    });
+    needAll += need; okAll += ok;
+    $('navc_' + b.id).textContent = b.optional ? 'по желанию' : (ok === need ? 'готово' : ok + ' из ' + need);
+    $('nav_' + b.id).classList.toggle('done', !b.optional && ok === need);
+  });
+  $('totalText').textContent = 'Заполнено обязательных полей: ' + okAll + ' из ' + needAll;
+  $('totalBar').style.width = (needAll ? Math.round(okAll / needAll * 100) : 0) + '%';
+  updateTicker();
+  return okAll === needAll;
+}
+
+function setV(id, v) { const el = $('f_' + id) || $(id); if (el) el.value = v; }
+function setR(name, v) { document.querySelectorAll('input[name="' + name + '"]').forEach(i => { i.checked = i.value === v; }); }
+function setC(name, arr) { document.querySelectorAll('input[name="' + name + '"]').forEach(i => { i.checked = arr.includes(i.value); }); }
+function setSkill(name, years, level, ex) {
+  const cb = [...document.querySelectorAll('.sk-cb')].find(c => c.value === name);
+  if (!cb) return;
+  cb.checked = true; setR(cb.id + '_y', years); $(cb.id + '_l').value = level; $(cb.id + '_e').value = ex;
+}
+
+function fillExample() {
+  clearAll();
+  setV('name', 'Мария Соколова (пример)'); setV('call', 'Мария'); setV('dob', '1988-04-12'); setV('city', 'Россия, Казань');
+  setV('tz', 'UTC+3 — Москва, Минск'); setV('email', 'maria@example.ru'); setV('phone', '+7 900 000-00-00'); setV('tg', '@maria_example');
+  setR('channel', 'Telegram');
+  setV('now', 'Веду свою студию выпечки на заказ, у меня двое помощников.');
+  setR('status', 'Свой бизнес / предприниматель'); setR('years', 'От 3 до менее 7 лет');
+  setV('pr1_what', 'Выпечка на заказ'); setV('pr1_when', 'С 2021 года по сей день');
+  setV('pr1_did', 'Придумала ассортимент, пеку, веду группу во ВКонтакте, принимаю заказы и считаю деньги');
+  setV('pr1_team', '3 человека, я — владелец'); setV('pr1_result', 'Около 60 заказов в месяц, оборудование окупилось за год');
+  setV('pr2_what', 'Ярмарка мастеров в районе'); setV('pr2_when', '2023 год, 2 месяца подготовки');
+  setV('pr2_did', 'Договорилась с площадкой, собрала 25 участников, сделала афиши');
+  setV('pr2_team', '4 человека, я — организатор'); setV('pr2_result', 'Пришло около 400 гостей, участники просят повторить');
+  setV('proud', 'Ярмаркой: собрала людей с нуля, без бюджета, и всё прошло спокойно.');
+  setV('fail', 'Пробовала доставку через агрегатор — комиссии съели прибыль. Поняла, что сначала надо считать, сколько я зарабатываю на одном заказе.');
+  setR('money', 'Да, несколько раз');
+  setV('mh_what', 'Торты и наборы пирожных'); setV('mh_who', 'Семьям и небольшим офисам'); setV('mh_first', 'Через знакомых и районный чат');
+  setR('team', 'Да, собирал(а) и руководил(а)');
+  setSkill('Продажи', 'От 3 до менее 7 лет', 'делаю сам(а), уверенно', 'Продаю свою выпечку, 60 заказов в месяц');
+  setSkill('Организация мероприятий', 'От 1 до менее 3 лет', 'делаю сам(а), уверенно', 'Ярмарка на 25 участников и 400 гостей');
+  setSkill('Соцсети', 'От 3 до менее 7 лет', 'пробовал(а) несколько раз', 'Веду группу студии во ВКонтакте');
+  refresh();
+  setC('pick2', ['Продажи', 'Организация мероприятий']);
+  setV('tools', 'ВКонтакте, Тильда, Google Таблицы');
+  setC('lang_ru', LANG_USES); setC('lang_en', ['переписка']);
+  setV('self', 'Считать себестоимость и договариваться с поставщиками.');
+  setV('weak_0', 'Бухгалтерия'); setV('weak_1', 'Юридические вопросы'); setV('weak_2', 'Дизайн');
+  setR('role', 'Продаю, считаю деньги');
+  setV('complement', 'Умею продавать и знаю, как найти первых покупателей.');
+  setC('values', ['Честность', 'Результат']);
+  setR('conflict', 'Говорю прямо'); setR('decide', 'Пробую и смотрю');
+  setV('why', 'Хочу найти людей, которые возьмут на себя то, что у меня не получается, и вместе запустить новый продукт.');
+  setC('want', ['Найти команду', 'Запустить свой проект']);
+  setR('captain', 'Да, у меня есть задача'); setR('stage', 'Есть первые покупатели');
+  setV('idea', 'Наборы для домашней выпечки с видеоуроками');
+  setV('fw_who', 'Мамы, которые хотят печь с детьми'); setV('fw_problem', 'Не знают, с чего начать, и боятся испортить');
+  setV('hours', '8'); setR('format', 'Онлайн'); setC('help', ['Навыками', 'Знакомствами']);
+  setV('source', 'От знакомых');
+  refresh();
+}
+
+function missingNumbers() {
+  const list = [];
+  BLOCKS.forEach((b, bi) => b.fields.forEach((f, qi) => { if (f.req && shown(f) && valid(f)) list.push((bi + 1) + '.' + (qi + 1)); }));
+  return list;
+}
+function updateTicker() {
+  const t = $('ticker'); if (!t) return;
+  const missing = missingNumbers();
+  t.hidden = missing.length === 0;
+  if (!missing.length) return;
+  const msg = 'Анкета ещё не заполнена · не заполнены вопросы: ' + missing.join(', ') + ' · нажмите на эту строку, чтобы перейти · необязательные можно пропустить · ';
+  if (t.dataset.msg !== msg) {
+    t.dataset.msg = msg;
+    const unit = msg.repeat(3);
+    $('tickerA').textContent = unit; $('tickerB').textContent = unit;
+    t.setAttribute('aria-label', 'Не заполнены вопросы: ' + missing.join(', ') + '. Перейти к первому');
+  }
+}
+function goToMissing() {
+  tried = true;
+  refresh();
+  const first = [...document.querySelectorAll('.q.bad')].find(q => !q.hidden);
+  if (!first) return;
+  first.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  const i = first.querySelector('input:not([disabled]), textarea, select');
+  if (i) i.focus({ preventScroll: true });
+}
+function clearAll() {
+  if (typeof autoClear === 'function') autoClear();
+  $('form').reset();
+  tried = false; pickKey = null;
+  $('done').hidden = true;
+  refresh();
+}
+
+render();
+refresh();
+
+let participantId='U-'+Array.from(crypto.getRandomValues(new Uint8Array(8)),n=>n.toString(16).padStart(2,'0')).join('').toUpperCase();
+function collectAnswers(){
+  const fields={};
+  for(const b of BLOCKS){for(const f of b.fields){if(!shown(f))continue;const q=$('q_'+f.id);const entries=[];q.querySelectorAll('input,textarea,select').forEach(e=>{if(['radio','checkbox'].includes(e.type)&&!e.checked)return;if(e.closest('[hidden]'))return;if(e.type==='checkbox')entries.push({field:e.id,value:e.value==='on'?true:e.value});else if(e.value.trim())entries.push({field:e.id,value:e.value.trim()});});if(entries.length)fields[f.id]={question:f.label,entries};}}
+  const skillText=checkedSkills().map(name=>{const cb=[...document.querySelectorAll('.sk-cb:checked')].find(c=>(c.id==='skx'?$('skx_n').value:c.value)===name);const ex=cb?$(cb.id+'_e')?.value:'';return name+(ex?' — '+ex:'');}).join('\n');
+  const realExperience=['now','pr1_what','pr1_did','pr1_result','pr2_what','pr2_did','pr2_result','pr3_what','pr3_did','pr3_result'].map(id=>val(id)).filter(Boolean).join('\n');
+  return {schema:'idea-to-money-form',version:5,participantId,status:'local-draft-legal-documents-not-finalized',savedAt:new Date().toISOString(),scriptInput:{birthDate:val('dob'),skills:[skillText,realExperience].filter(Boolean).join('\n')},pillars:{uniqueCode:{birthDate:val('dob'),calculation:'existing-confidential-script-offline'},uniqueSkills:{skills:skillText,realExperience},team:{interest:val('teamInterest'),contribution:val('complement')},system:{interest:val('systemInterest'),taskFormat:checkedIn('taskFormat').map(e=>e.value==='__other'?val('taskFormat_ot'):e.value),example:val('systemExample'),blockers:val('systemBlocker'),readiness:checkedIn('systemReady')[0]?.value||''}},answers:fields};
+}
+function saveAnswers(){const payload=collectAnswers();const b=new Blob([JSON.stringify(payload,null,2)],{type:'application/json;charset=utf-8'});const u=URL.createObjectURL(b);const a=document.createElement('a');a.href=u;a.download='anketa-'+participantId+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),1500);}
+const draft=document.createElement('details');draft.innerHTML='<summary>Продолжить позже или открыть свой черновик</summary><div class="btns"><button type="button" id="saveDraft">Сохранить незавершённый черновик</button><button type="button" id="openDraft">Открыть черновик</button></div><input type="file" id="draftFile" accept="application/json,.json" hidden><p class="hint">Ответы также сохраняются автоматически в этом браузере и вернутся после обновления страницы. Кнопка «Очистить» удаляет их. Полный файл содержит дату рождения и личные ответы. Храните его в закрытом доступе. Действующие юридические согласия этой локальной версией не оформляются.</p>';
+$('form').append(draft);
+$('saveDraft').addEventListener('click',()=>{const a=age(val('dob'));if(a!==null&&a<18){$('err_dob').textContent='Участвовать можно с 18 лет';$('err_dob').hidden=false;$('f_dob').focus();return;}saveAnswers();});
+$('openDraft').addEventListener('click',()=>$('draftFile').click());
+function applyDraft(p){$('form').reset();pickKey=null;for(const f of Object.values(p.answers)){if(!f||!Array.isArray(f.entries))continue;for(const row of f.entries){const el=$(row.field);if(!el||!$('form').contains(el))continue;if(['radio','checkbox'].includes(el.type))el.checked=true;else if(typeof row.value==='string')el.value=row.value;}}refresh();for(const row of p.answers.pick2?.entries||[]){const el=[...document.querySelectorAll('input[name="pick2"]')].find(el=>el.value===row.value);if(el)el.checked=true;}if(/^U-[A-F0-9]{16}$/.test(p.participantId))participantId=p.participantId;tried=false;refresh();}
+$('draftFile').addEventListener('change',async e=>{const file=e.target.files[0];if(!file)return;try{if(file.size>1000000)throw Error('Файл слишком большой');const p=JSON.parse(await file.text());if(p.schema!=='idea-to-money-form'||![4,5].includes(p.version)||!p.answers)throw Error('Нужен файл этой версии анкеты');if([...$('form').querySelectorAll('input,textarea')].some(el=>['radio','checkbox'].includes(el.type)?el.checked:el.value)&&!confirm('Заменить текущие ответы данными черновика?'))return;applyDraft(p);autoSave();}catch(err){alert('Не удалось открыть черновик: '+err.message);}finally{e.target.value='';}});
+
+// Автосохранение: ответы хранятся только в этом браузере на этом компьютере и возвращаются после обновления страницы.
+const AUTO_KEY = 'idea-to-money-anketa-v5-autosave';
+let autoTimer = null;
+function autoWrite() { try { localStorage.setItem(AUTO_KEY, JSON.stringify(collectAnswers())); } catch (e) {} }
+function autoSave() { clearTimeout(autoTimer); autoTimer = setTimeout(() => { autoTimer = null; autoWrite(); }, 400); }
+function autoClear() { clearTimeout(autoTimer); autoTimer = null; try { localStorage.removeItem(AUTO_KEY); } catch (e) {} }
+(function restoreAuto() {
+  let p = null;
+  try { const s = localStorage.getItem(AUTO_KEY); if (s) p = JSON.parse(s); } catch (e) { p = null; }
+  if (!p || !p.answers || !Object.keys(p.answers).length) return;
+  applyDraft(p);
+  const note = document.createElement('p');
+  note.className = 'restored-note';
+  note.textContent = 'Ваши ответы восстановлены из автосохранения. Они хранятся только в этом браузере на этом компьютере.';
+  $('form').prepend(note);
+})();
+$('form').addEventListener('input', autoSave);
+$('form').addEventListener('change', autoSave);
+window.addEventListener('beforeunload', () => { if (autoTimer) { clearTimeout(autoTimer); autoWrite(); } });
+
+// Файл Excel (.xlsx) с ответами: собирается прямо в браузере, без интернета.
+function readableRows() {
+  const rows = [['Анкета участника «От идеи до денег»', ''], ['Номер участника (ID)', participantId], ['Сохранено', new Date().toLocaleString('ru-RU')]];
+  BLOCKS.forEach((b, bi) => {
+    rows.push(['Блок ' + (bi + 1) + '. ' + b.title, '', 'head']);
+    b.fields.forEach((f, qi) => {
+      if (!shown(f)) return;
+      const num = (bi + 1) + '.' + (qi + 1);
+      let v = '';
+      if (f.type === 'skills') {
+        v = [...document.querySelectorAll('.sk-cb:checked')].map(cb => {
+          const n = cb.id === 'skx' ? ($('skx_n').value.trim() || 'Свой навык') : cb.value;
+          const y = (checkedIn(cb.id + '_y')[0] || {}).value || '';
+          return [n, y, $(cb.id + '_l').value, $(cb.id + '_e').value.trim()].filter(Boolean).join(' — ');
+        }).join('\n');
+      } else if (f.type === 'consent') {
+        v = $('f_' + f.id).checked ? 'да' : 'нет';
+      } else {
+        const q = $('q_' + f.id);
+        const parts = [];
+        q.querySelectorAll('input, textarea, select').forEach(el => {
+          if (el.closest('[hidden]') || el.closest('.sk-detail') || el.classList.contains('other-text')) return;
+          if (el.type === 'radio' || el.type === 'checkbox') {
+            if (!el.checked) return;
+            if (el.value === '__other') { const ot = $(el.id + 't'); parts.push('Другое: ' + (ot ? ot.value.trim() : '')); return; }
+            if (el.name && el.name.indexOf('lang_') === 0) { parts.push(el.getAttribute('aria-label') || el.value); return; }
+            parts.push(el.value); return;
+          }
+          const x = el.value.trim();
+          if (!x) return;
+          const lab = q.querySelector('label[for="' + el.id + '"]');
+          parts.push(lab ? lab.textContent + ': ' + x : x);
+        });
+        v = parts.join('\n');
+      }
+      rows.push([num + '. ' + (f.type === 'consent' ? 'Согласие: ' + f.label : f.label), v]);
+    });
+  });
+  return rows;
+}
+function crc32(buf) { let crc = 0xFFFFFFFF; for (let i = 0; i < buf.length; i++) { let c = (crc ^ buf[i]) & 0xFF; for (let k = 0; k < 8; k++) c = c & 1 ? (c >>> 1) ^ 0xEDB88320 : c >>> 1; crc = (crc >>> 8) ^ c; } return (crc ^ 0xFFFFFFFF) >>> 0; }
+function zipStored(files) {
+  const enc = new TextEncoder(), parts = [], central = []; let offset = 0;
+  for (const [name, text] of files) {
+    const nb = enc.encode(name), db = enc.encode(text), crc = crc32(db);
+    const h = new DataView(new ArrayBuffer(30));
+    h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint16(6, 0x0800, true); h.setUint16(8, 0, true);
+    h.setUint16(10, 0, true); h.setUint16(12, 0x21, true); h.setUint32(14, crc, true); h.setUint32(18, db.length, true);
+    h.setUint32(22, db.length, true); h.setUint16(26, nb.length, true); h.setUint16(28, 0, true);
+    parts.push(new Uint8Array(h.buffer), nb, db);
+    const c = new DataView(new ArrayBuffer(46));
+    c.setUint32(0, 0x02014b50, true); c.setUint16(4, 20, true); c.setUint16(6, 20, true); c.setUint16(8, 0x0800, true);
+    c.setUint16(10, 0, true); c.setUint16(12, 0, true); c.setUint16(14, 0x21, true); c.setUint32(16, crc, true);
+    c.setUint32(20, db.length, true); c.setUint32(24, db.length, true); c.setUint16(28, nb.length, true);
+    c.setUint16(30, 0, true); c.setUint16(32, 0, true); c.setUint16(34, 0, true); c.setUint16(36, 0, true);
+    c.setUint32(38, 0, true); c.setUint32(42, offset, true);
+    central.push(new Uint8Array(c.buffer), nb);
+    offset += 30 + nb.length + db.length;
+  }
+  const cdSize = central.reduce((s, a) => s + a.length, 0);
+  const e = new DataView(new ArrayBuffer(22));
+  e.setUint32(0, 0x06054b50, true); e.setUint16(4, 0, true); e.setUint16(6, 0, true); e.setUint16(8, files.length, true);
+  e.setUint16(10, files.length, true); e.setUint32(12, cdSize, true); e.setUint32(16, offset, true); e.setUint16(20, 0, true);
+  return new Blob([...parts, ...central, new Uint8Array(e.buffer)], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+}
+function buildXlsx(rows) {
+  const xe = s => String(s).replace(/[\x00-\x08\x0B\x0C\x0E-\x1F]/g, '').replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
+  const cell = (ref, v, s) => '<c r="' + ref + '" t="inlineStr" s="' + s + '"><is><t xml:space="preserve">' + xe(v) + '</t></is></c>';
+  const body = rows.map((r, i) => { const n = i + 1, bold = r[2] === 'head' || i === 0; return '<row r="' + n + '">' + cell('A' + n, r[0], bold ? 2 : 1) + cell('B' + n, r[1], 1) + '</row>'; }).join('');
+  const NS = 'http://schemas.openxmlformats.org/spreadsheetml/2006/main';
+  const head = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
+  return zipStored([
+    ['[Content_Types].xml', head + '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>'],
+    ['_rels/.rels', head + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>'],
+    ['xl/workbook.xml', head + '<workbook xmlns="' + NS + '" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="Анкета" sheetId="1" r:id="rId1"/></sheets></workbook>'],
+    ['xl/_rels/workbook.xml.rels', head + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>'],
+    ['xl/styles.xml', head + '<styleSheet xmlns="' + NS + '"><fonts count="2"><font><sz val="11"/><name val="Arial"/></font><font><b/><sz val="11"/><name val="Arial"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="3"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment wrapText="1" vertical="top"/></xf><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1" applyAlignment="1"><alignment wrapText="1" vertical="top"/></xf></cellXfs></styleSheet>'],
+    ['xl/worksheets/sheet1.xml', head + '<worksheet xmlns="' + NS + '"><cols><col min="1" max="1" width="60" customWidth="1"/><col min="2" max="2" width="90" customWidth="1"/></cols><sheetData>' + body + '</sheetData></worksheet>']
+  ]);
+}
+function saveExcel() {
+  const blob = buildXlsx(readableRows());
+  const u = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = u; a.download = 'anketa-' + participantId + '.xlsx';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(u), 3000);
+}
+
+
+$('form').addEventListener('input', e => {
+  const t = e.target;
+  if (t.dataset && t.dataset.for && t.value.trim()) { const box = $(t.dataset.for); if (box && !box.checked) { if (box.type === 'radio' || !box.disabled) box.checked = true; } }
+  refresh();
+});
+$('form').addEventListener('change', refresh);
+$('form').addEventListener('submit', e => {
+  e.preventDefault();
+  tried = true;
+  const ok = refresh();
+  if (!ok) {
+    $('done').hidden = true;
+    const first = [...document.querySelectorAll('.q.bad')].find(q => !q.hidden);
+    if (first) {
+      first.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      const inp = first.querySelector('input:not([disabled]), textarea, select');
+      if (inp) inp.focus({ preventScroll: true });
+    }
+    return;
+  }
+  saveExcel(); setTimeout(saveAnswers, 800);
+  $('done').hidden = false;
+  $('done').scrollIntoView({ behavior: 'smooth', block: 'center' });
+});
+$('navList').addEventListener('click', e => {
+  const b = e.target.closest('[data-go]');
+  if (b) $(b.dataset.go).scrollIntoView({ behavior: 'smooth', block: 'start' });
+});
+$('ticker').addEventListener('click', goToMissing);
+$('fillBtn').addEventListener('click', fillExample);
+$('clearBtn').addEventListener('click', clearAll);
+</script>
+
+</body></html>

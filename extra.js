@@ -73,20 +73,18 @@
         s.style.setProperty('--dy', (Math.sin(a) * d - 14).toFixed(0) + 'px');
         s.style.width = s.style.height = (4 + Math.random() * 5).toFixed(1) + 'px';
         document.body.appendChild(s);
-        setTimeout(function (n) { n.remove(); }.bind(null, s), 1200);
+        setTimeout(function (n) { n.remove(); }.bind(null, s), 1250);
       }
     });
   })();
 
-  /* Дождь из монет во всех блоках: только пока блок на экране */
+  /* Дождь из монет в разделе про голоса: только пока раздел на экране */
   (function () {
-    if (!('IntersectionObserver' in window)) return;
-    var secs = document.querySelectorAll('.hero, .section');
-    var n = window.innerWidth < 700 ? 4 : 7;
-    for (var k = 0; k < secs.length; k++) (function (sec) {
-      var rain = document.createElement('div'); rain.className = 'fx-rain'; rain.setAttribute('aria-hidden', 'true');
-      for (var i = 0; i < n; i++) {
-        var c = document.createElement('i'); c.className = 'fx-coin';
+    var toggle = document.getElementById("coin-rain-toggle");
+    var rain = document.createElement('div'); rain.className = 'fx-rain'; rain.setAttribute('aria-hidden', 'true');
+    var n = window.innerWidth < 700 ? 7 : 13;
+    for (var i = 0; i < n; i++) {
+      var c = document.createElement('i'); c.className = 'fx-coin';
       // Rotate a separate solid body: opacity on the falling wrapper must not flatten its rim.
       var solid = document.createElement('span'); solid.className = 'fx-coin__body';
       for (var z = -3; z <= 3; z++) {
@@ -96,15 +94,24 @@
       var front = document.createElement('span'); front.className = 'fx-coin__face';
       var back = document.createElement('span'); back.className = 'fx-coin__face fx-coin__face--back';
       solid.appendChild(front); solid.appendChild(back); c.appendChild(solid);
-        c.style.setProperty('--x', (3 + Math.random() * 94).toFixed(1) + '%');
-        c.style.setProperty('--s', (22 + Math.random() * 22).toFixed(0) + 'px');
-        c.style.setProperty('--d', (11 + Math.random() * 9).toFixed(1) + 's');
-        c.style.setProperty('--w', (-Math.random() * 14).toFixed(1) + 's');
-        c.style.setProperty('--sw', ((Math.random() - 0.5) * 120).toFixed(0) + 'px');
-        rain.appendChild(c);
-      }
-      sec.insertBefore(rain, sec.firstChild);
-      new IntersectionObserver(function (es) { rain.classList.toggle('go', es[0].isIntersecting); }, { threshold: 0.05 }).observe(sec);
-    })(secs[k]);
+      c.style.setProperty('--x', (3 + Math.random() * 94).toFixed(1) + '%');
+      c.style.setProperty('--s', (22 + Math.random() * 22).toFixed(0) + 'px');
+      c.style.setProperty('--d', (11 + Math.random() * 9).toFixed(1) + 's');
+      c.style.setProperty('--w', (-Math.random() * 14).toFixed(1) + 's');
+      c.style.setProperty('--sw', ((Math.random() - 0.5) * 120).toFixed(0) + 'px');
+      rain.appendChild(c);
+    }
+    document.body.appendChild(rain);
+    function showRain(enabled) {
+      rain.classList.toggle("go", enabled);
+      if (toggle) toggle.setAttribute("aria-pressed", String(enabled));
+    }
+    showRain(true);
+    if (toggle) {
+      toggle.hidden = false;
+      toggle.addEventListener("click", function () {
+        showRain(toggle.getAttribute("aria-pressed") !== "true");
+      });
+    }
   })();
 })();
