@@ -221,3 +221,6 @@
 @media(max-width:860px){
  #pay .tariff--pro{margin-inline:-12px;--head:176px}
 }
+/* Тариф без билетов: кнопка выключена */
+#pay .tariff__btn--off{cursor:default;filter:grayscale(1);opacity:.6;pointer-events:none}
+#pay .tariff--soldout .tariff__tickets{filter:grayscale(1)}
