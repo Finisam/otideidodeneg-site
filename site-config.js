@@ -3,7 +3,7 @@
 window.siteConfig = {
   /* Ссылка на анкету для участников. Пусто: анкета на сайте не показывается.
      Включена по решению Alex 5 ноября 2026. Ссылку редактирования сюда не вставлять. */
-  formUrl: 'https://docs.google.com/forms/d/e/1FAIpQLSeuo_9lGWbz59SiK3eUG3fnvXI5LDHNMLN9OTRx-Bgc0_T9eg/viewform',
+  formUrl: 'https://wtpflp.chatium.ru/ot-idei-do-deneg/anketa',
 
   /* Telegram. Контакт из старого черновика, ждёт подтверждения Alex. */
   telegramUrl: 'https://t.me/keysgenius',
