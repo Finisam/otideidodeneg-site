@@ -71,7 +71,7 @@ var PAY_CONFIG = {
       btn = el('a', 'tariff__btn', 'Оплатить');
       btn.href = target; btn.target = '_blank'; btn.rel = 'noopener noreferrer';
       btn.setAttribute('aria-label', 'Оплатить тариф «' + t.name + '», ' + t.price + ' — сначала откроется анкета');
-      note = 'Предпросмотр анкеты без оплаты';
+      note = 'Сначала анкета, затем оплата';
     } else {
       btn = el('button', 'tariff__btn', 'Оплатить');
       btn.type = 'button';
