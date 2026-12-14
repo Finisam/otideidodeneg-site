@@ -207,3 +207,17 @@
 
 #pay .wrap{max-width:1232px}
 @media(max-width:860px){#pay .tariff__tickets{font-size:22px}#pay .tariff--pro .tariff__tickets{font-size:25px}}
+
+/* «Продвинутый» — заметно крупнее остальных (решение Alex 14.12.2026) */
+#pay .tariff--pro{z-index:2;--band:136px}
+#pay .tariff--pro .tariff__name{font-size:clamp(22px,2.6vw,30px)}
+#pay .tariff--pro .tariff__sum{font-size:clamp(42px,4.4vw,58px)}
+#pay .tariff--pro .tariff__list{font-size:1.08em}
+#pay .tariff--pro .tariff__btn{font-size:1.15em;padding-block:18px}
+@media(min-width:861px){
+ #pay .tariffs{grid-template-columns:minmax(0,1fr) minmax(0,1.42fr) minmax(0,1fr);gap:22px;margin-top:110px;margin-bottom:96px}
+ #pay .tariff--pro{margin-block:-64px;--head:196px}
+}
+@media(max-width:860px){
+ #pay .tariff--pro{margin-inline:-12px;--head:176px}
+}
