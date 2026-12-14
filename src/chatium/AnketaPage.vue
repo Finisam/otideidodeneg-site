@@ -479,9 +479,74 @@
           </div>
 
           <p v-if="errors.share" class="an-err">{{ errors.share }}</p>
+
+          <section class="payment" aria-labelledby="pay-title">
+            <h2 id="pay-title">Оплата участия</h2>
+            <label class="an-label" for="plan">Тариф</label>
+            <select
+              id="plan"
+              v-model="tariff"
+              :class="{ 'is-bad': errors.tariff }"
+              @change="errors.tariff = ''"
+            >
+              <option disabled value="">Выберите тариф</option>
+              <option
+                v-for="t in TARIFFS"
+                :key="t.id"
+                :value="t.id"
+                :disabled="soldOut(t.id)"
+              >
+                {{ t.title }} · {{ t.price
+                }}{{
+                  tickets[t.id] ? " — " + tickets[t.id].text.toLowerCase() : ""
+                }}
+              </option>
+            </select>
+            <p v-if="errors.tariff" class="an-err" role="alert">
+              {{ errors.tariff }}
+            </p>
+            <fieldset class="an-field" :class="{ 'is-bad': errors.payMethod }">
+              <legend class="an-label">Как вам удобнее оплатить?</legend>
+              <div class="an-choices">
+                <label
+                  v-for="m in PAY_METHODS"
+                  :key="m.id"
+                  class="an-choice"
+                  :class="{ 'is-on': payMethod === m.id }"
+                >
+                  <input
+                    v-model="payMethod"
+                    type="radio"
+                    name="payMethod"
+                    :value="m.id"
+                    @change="errors.payMethod = ''"
+                  />
+                  <span class="an-dot" aria-hidden="true" />
+                  <span>{{ m.title }}</span>
+                </label>
+              </div>
+              <p v-if="errors.payMethod" class="an-err" role="alert">
+                {{ errors.payMethod }}
+              </p>
+            </fieldset>
+            <p class="an-hint">
+              После отправки анкеты откроется страница оплаты. Сама анкета
+              ничего не списывает и данных карт не спрашивает.
+            </p>
+          </section>
         </div>
 
-        <p v-if="serverError" class="an-err">{{ serverError }}</p>
+        <p v-if="serverError" class="an-err" role="alert">
+          {{ serverError }}
+          <br />Ваши ответы остались на странице. Если дело в связи, нажмите
+          «Отправить анкету» ещё раз.
+        </p>
+        <p v-if="step === 4" class="help">
+          Вопросы по оплате?
+          <a :href="PAY_HELP_TELEGRAM" target="_blank" rel="noopener noreferrer"
+            >Напишите в Telegram</a
+          >
+        </p>
 
         <div class="an-actions">
           <button v-if="step > 1" type="button" class="an-ghost" @click="back">
@@ -512,31 +577,73 @@
         <div class="an-done__coin" aria-hidden="true">✓</div>
         <h2>Спасибо, анкета заполнена</h2>
         <p v-if="participantId" class="an-number">
-          Ваш номер участника: <b>{{ participantId }}</b>. Дальше мы используем
-          только его — без имени и контактов.
+          Ваш номер участника: <b>{{ participantId }}</b
+          >. Дальше мы используем только его — без имени и контактов.
         </p>
-        <p>Посмотрим ответы и напишем вам о допуске к игре и об оплате.</p>
-        <p class="an-hint">
-          Письмо придёт на адрес, который вы указали в заявке.
+        <p v-if="payUrl">Открываем страницу оплаты…</p>
+        <a v-if="payUrl" class="an-primary" :href="payUrl">Перейти к оплате</a>
+        <p v-else>
+          Посмотрим ответы и напишем вам о допуске к игре и об оплате.
         </p>
       </div>
     </section>
 
     <p class="an-foot">
       «От идеи до денег» ·
-      <a href="https://otideidodeneg.com/" rel="noopener">сайт игры</a><br />
+      <a href="https://ot-idei-do-deneg.com/" rel="noopener">сайт игры</a><br />
       Ответы видит только владелец.
     </p>
   </div>
 </template>
 
 <script setup lang="ts">
-import { reactive, ref } from "vue";
+import { onMounted, reactive, ref } from "vue";
 import WheelScore from "./WheelScore.vue";
 import type { WheelSector } from "./wheel-types";
 import { anketaSubmit } from "../api/anketa";
+import { biletyRoute } from "../api/bilety";
+import {
+  PAY_HELP_TELEGRAM,
+  PAY_METHODS,
+  TARIFFS,
+  toTariffId,
+  type PayMethod,
+  type TariffId,
+} from "../lib/tariffs";
 
 const props = defineProps<{ token?: string; requestId?: string }>();
+
+function queryParam(name: string): string {
+  const fromCtx = (ctx as any)?.req?.query?.[name];
+  if (fromCtx) return String(fromCtx);
+  if (typeof location === "undefined") return "";
+  return new URLSearchParams(location.search).get(name) ?? "";
+}
+
+/* Тариф приходит с сайта в ?tariff=; без него человек выбирает в конце. */
+const tariff = ref<TariffId | "">(toTariffId(queryParam("tariff")));
+const payMethod = ref<PayMethod | "">("");
+const payUrl = ref("");
+
+/* Остаток билетов с сервера; пока не загрузился — ничего не блокируем. */
+const tickets = ref<Record<string, { left: number | null; text: string }>>({});
+function soldOut(id: string): boolean {
+  return tickets.value[id]?.left === 0;
+}
+onMounted(async () => {
+  try {
+    const res = (await biletyRoute.run(ctx)) as {
+      tickets?: typeof tickets.value;
+    };
+    tickets.value = res?.tickets ?? {};
+    if (tariff.value && soldOut(tariff.value)) {
+      tariff.value = "";
+      errors.tariff = "Билеты выбранного тарифа закончились — выберите другой.";
+    }
+  } catch {
+    /* без счётчика анкета работает как раньше: сервер всё равно проверит остаток */
+  }
+});
 
 const steps = [
   { n: 1, label: "О вас" },
@@ -691,8 +798,10 @@ function validate(): boolean {
     errors.balance = "Оцените все секторы шкалы баланса.";
   }
 
-  if (step.value === 4 && !shareFilled()) {
-    errors.share = "Оцените все секторы шкалы вклада.";
+  if (step.value === 4) {
+    if (!shareFilled()) errors.share = "Оцените все секторы шкалы вклада.";
+    if (!tariff.value) errors.tariff = "Выберите тариф участия.";
+    if (!payMethod.value) errors.payMethod = "Выберите способ оплаты.";
   }
 
   return Object.keys(errors).length === 0;
@@ -724,7 +833,7 @@ async function submit() {
 
   try {
     const result = await anketaSubmit.run(ctx, {
-      token: String(ctx.req?.query?.token ?? props.token ?? ""),
+      token: queryParam("token") || props.token || "",
       lastName: form.lastName,
       name: form.name,
       phone: form.phone,
@@ -739,13 +848,21 @@ async function submit() {
       goals: form.goals,
       experience: form.experience,
       skills: form.skills,
-      selfRole: form.selfRole.join(", "),
+      selfRoles: [...form.selfRole],
+      tariff: tariff.value,
+      payMethod: payMethod.value,
       balance: form.balance.map((v) => v ?? 0),
       share: form.share.map((v) => v ?? 0),
     });
 
-    participantId.value = String((result as { personId?: string })?.personId ?? "");
+    const saved = result as { personId?: string; payKey?: string };
+    participantId.value = String(saved?.personId ?? "");
     sent.value = true;
+    if (saved?.payKey) {
+      payUrl.value = `/ot-idei-do-deneg/oplata?key=${encodeURIComponent(saved.payKey)}`;
+      window.location.assign(payUrl.value);
+      return;
+    }
     window.scrollTo({ top: 0, behavior: "smooth" });
   } catch (error) {
     serverError.value =

@@ -8,10 +8,10 @@ export const anketaPage = app.get("/", async () => (
       <title>Анкета участника — «От идеи до денег»</title>
       <meta name="viewport" content="width=device-width, initial-scale=1" />
       <meta name="robots" content="noindex, nofollow" />
-      <meta name="theme-color" content="#07130E" />
+      <meta name="theme-color" content="#FAF2DF" />
       <meta
         name="description"
-        content="Анкета участника игры «От идеи до денег»: опыт, навыки, команда и согласия. 5–7 минут."
+        content="Анкета участника игры «От идеи до денег»: опыт, навыки, команда и согласия. 8–10 минут."
       />
       <Styles />
     </head>
