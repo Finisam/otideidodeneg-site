@@ -20,7 +20,7 @@
     } else if (cfg.telegramUrl) {
       coin.href = cfg.telegramUrl;
       label.textContent = 'Написать';
-      text.textContent = 'Напишите в Telegram: расскажем о ближайшей игре. Участие платное, дату и стоимость сообщим лично.';
+      text.textContent = 'Напишите в Telegram: расскажем о ближайшей игре. Участие платное: варианты и цены — в разделе «Оплата участия», дату сообщим лично.';
       alt.hidden = true;
     }
     if (cfg.organizer) { var o = $('#organizer'); o.hidden = false; o.textContent = cfg.organizer; }

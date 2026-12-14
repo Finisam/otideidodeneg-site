@@ -18,6 +18,8 @@
 <link rel="preload" href="fonts/pt-sans-400-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="styles.css">
 <link rel="stylesheet" href="extra.css?v=20261211-lightning">
+<link rel="stylesheet" href="pay.css?v=20261214-gold">
+<link rel="stylesheet" href="coins.css?v=20261214-stack">
 <script>
   document.documentElement.classList.add('js');
   /* Если script.js не загрузится, контент всё равно появится. */
@@ -26,6 +28,7 @@
 <script src="site-config.js?v=20261212-anketa" defer></script>
 <script src="script.js" defer></script>
 <script src="extra.js?v=20261211-rain2" defer></script>
+<script src="pay.js?v=20261214-tickets" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Перейти к содержанию</a>
@@ -72,7 +75,7 @@
             <div class="actions">
               <a class="coin" href="#join"><span class="coin__face"><span class="coin__shine"></span><span class="coin__label">Участвовать</span></span></a>
               <a class="coin coin--sm" href="#about"><span class="coin__face"><span class="coin__shine"></span><span class="coin__label">Об игре</span></span></a>
-              <p class="hint">Анкета на 5–7&nbsp;минут</p>
+              <p class="hint">Анкета на 8–10&nbsp;минут</p>
             </div>
           </div>
 
@@ -166,7 +169,7 @@
         <p>Анкета нужна, чтобы собрать команду из людей, которые дополняют друг друга.</p>
       </div>
       <ol class="steps" id="track">
-        <li><span class="n">1</span><h3>Анкета</h3><p>5–7 минут: ваш реальный опыт, навыки и отношение к работе в команде.</p></li>
+        <li><span class="n">1</span><h3>Анкета</h3><p>8–10 минут: ваш реальный опыт, навыки и отношение к работе в команде.</p></li>
         <li><span class="n">2</span><h3>Роль и команда</h3><p>Роль и состав определяют люди по авторской методике.</p></li>
         <li><span class="n">3</span><h3>Игровая сессия</h3><p>Команда ведёт идею по циклу из четырёх ролей.</p></li>
         <li><span class="n">4</span><h3>Итог</h3><p>Участники голосуют за проекты игровыми монетами.</p></li>
@@ -228,7 +231,7 @@
       <details><summary>Как попасть в игру?</summary><p>Через анкету. Начать можно в разделе «Участвовать».</p></details>
       <details><summary>Как определяется роль?</summary><p>По авторской игровой методике. Это часть игры, а не научная оценка личности. Сайт роль не определяет.</p></details>
       <details><summary>Монеты настоящие?</summary><p>Нет. Это игровые голоса, настоящих денег в них нет.</p></details>
-      <details><summary>Сколько стоит участие и когда ближайшая игра?</summary><p>Участие платное. Дату и стоимость мы сообщаем лично, на этом сайте их пока нет.</p></details>
+      <details><summary>Сколько стоит участие и когда ближайшая игра?</summary><p>Участие платное. Варианты участия и цены — в разделе «Оплата участия». Дату ближайшей игры сообщим лично.</p></details>
     </div>
   </section>
 
@@ -240,7 +243,7 @@
         <div class="paperzone joinnote__in">
           <div>
             <h2>Участвовать</h2>
-            <p id="joinText">Заполните анкету: 5–7 минут. После неё мы свяжемся с вами. Участие платное, дату и стоимость сообщим лично.</p>
+            <p id="joinText">Заполните анкету: 8–10 минут. В конце выберите вариант участия и способ оплаты — после анкеты откроется страница оплаты. Варианты и цены — в разделе <a href="#pay">«Оплата участия»</a>, дату игры сообщим лично.</p>
             <p class="note-small" id="joinAlt">Есть вопрос? <a href="https://t.me/keysgenius" target="_blank" rel="noopener noreferrer">Напишите в Telegram</a></p>
           </div>
           <!-- Ссылка рабочая и без JavaScript. При смене анкеты поменять и здесь, и в site-config.js. -->
@@ -254,14 +257,21 @@
     <div class="wrap">
       <div class="reveal">
         <h2>Оплата участия</h2>
-        <p>Реквизиты и способы оплаты скоро появятся здесь. Сначала заполните анкету, после неё мы свяжемся с вами и подскажем, как оплатить.</p>
-        <ul class="paylist">
-          <li><b>Получатель:</b> <span class="ph">будет указан</span></li>
-          <li><b>Банковский перевод:</b> <span class="ph">реквизиты скоро</span></li>
-          <li><b>Банковская карта:</b> <span class="ph">скоро</span></li>
-          <li><b>Другие способы:</b> <span class="ph">уточняются</span></li>
-        </ul>
+        <p>Выберите вариант участия и нажмите «Оплатить»: сначала откроется анкета, после неё — страница оплаты. Приём оплаты пока не подключён, ссылку пришлём письмом.</p>
+      </div>
+      <!-- Тарифы строятся из PAY_CONFIG в pay.js. Цены и состав меняются только там. -->
+      <div class="tariffs" id="payTariffs" hidden></div>
+      <p class="pay__fallback" id="payFallback">Варианты участия: «Новичок» — 2 000 ₽, «Продвинутый» — 10 000 ₽, «Эксперт» — 100 000 ₽. Онлайн-оплата пока недоступна.</p>
+      <div>
         <p class="note-small">Вопрос по оплате? <a href="https://t.me/keysgenius" target="_blank" rel="noopener noreferrer">Напишите в Telegram</a></p>
+      </div>
+    </div>
+    <div class="paysoon" id="paySoon" role="dialog" aria-modal="true" aria-labelledby="paySoonTitle" aria-describedby="paySoonText" hidden>
+      <div class="paysoon__box">
+        <h3 id="paySoonTitle">Оплата скоро будет доступна</h3>
+        <p id="paySoonText">Вы выбрали тариф <b id="paySoonTariff"></b>. Онлайн-оплата пока не подключена, деньги не списываются. Заполните анкету, и мы подскажем, как оплатить.</p>
+        <p class="paysoon__links"><a href="#join">К анкете</a> · <a href="https://t.me/keysgenius" target="_blank" rel="noopener noreferrer">Написать в Telegram</a></p>
+        <button type="button" class="paysoon__close">Закрыть</button>
       </div>
     </div>
   </section>

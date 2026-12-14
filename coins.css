@@ -1,0 +1,11 @@
+/* Объёмная стопка монет с молнией в демо голосования — как на ot-idei-do-deneg.com
+   (certificate.css, строки 52–60). Цвета бумаги не переносим: тёмная тема остаётся. */
+.vote .pile{min-width:0}
+.pile__stack{--step:14px;--face:74px;width:min(100%,138px);height:calc(var(--face) + 12 * var(--step));isolation:isolate}
+.pile__stack i,.pile__stack:empty:before{width:100%;height:var(--face)}
+.pile__stack i{position:relative;margin-top:calc(var(--step) - var(--face));margin-bottom:0;background:none;box-shadow:none}
+.pile__stack i:before,.pile__stack i:after{content:"";position:absolute;inset:0;border-radius:50%}
+.pile__stack i:before{background:linear-gradient(90deg,#6a3408aa,transparent 23%,#fff5a577 37%,transparent 57%,#77300199 83%,#ffe49477),repeating-linear-gradient(90deg,#a96309 0 1px,#ffdc63 1px 3px,#cb8418 3px 4px);box-shadow:inset 0 -2px #804105,0 2px 4px #56270270}
+.pile__stack i:after{transform:translateY(calc(-1 * var(--step)));background:#e9a72a url(assets/lightning.webp) center 55%/109% 106% no-repeat;box-shadow:0 1px 1px #884006,inset 0 0 0 1px #fff39b}
+.pile__stack:not(:empty){filter:drop-shadow(0 6px 4px #00000066)}
+@media(max-width:740px){.pile__stack{--step:clamp(7px,2vw,12px);--face:clamp(32px,10vw,63px);width:min(100%,19vw)}.vote{padding-inline:7px}.pile b{font-size:clamp(14px,4vw,17px)}}
