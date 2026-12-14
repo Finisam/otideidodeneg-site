@@ -43,11 +43,13 @@ var PAY_CONFIG = {
     return n;
   }
 
+  var refs = {};
   PAY_CONFIG.tariffs.forEach(function (t, ti) {
     var card = el('article', 'tariff tariff--' + t.id);
     card.setAttribute('aria-labelledby', 'tariff-' + t.id);
     var head = el('h3', 'tariff__name', t.name); head.id = 'tariff-' + t.id;
-    head.appendChild(el('span', 'tariff__tickets', t.tickets));
+    var tk = el('span', 'tariff__tickets', t.tickets);
+    head.appendChild(tk);
     var price = el('p', 'tariff__price');
     price.appendChild(el('span', 'tariff__sum', t.price));
     price.appendChild(el('span', 'tariff__per', 'за участие'));
@@ -81,11 +83,41 @@ var PAY_CONFIG = {
     }
     var foot = el('div', 'tariff__foot');
     foot.appendChild(btn);
-    foot.appendChild(el('p', 'tariff__soon', note));
+    var noteEl = el('p', 'tariff__soon', note);
+    foot.appendChild(noteEl);
+    refs[t.id] = { card: card, tickets: tk, btn: btn, note: noteEl };
     card.appendChild(head); card.appendChild(price); card.appendChild(list); card.appendChild(foot);
     box.appendChild(card);
   });
   box.removeAttribute('hidden');
+
+  /* Остаток билетов из Chatium: падает, когда организатор отмечает заявку «оплачено».
+     Нет связи — остаются подписи из PAY_CONFIG. */
+  var cfg = window.siteConfig || {};
+  var ticketsUrl = cfg.ticketsUrl || (cfg.formUrl ? cfg.formUrl.replace(/\/anketa\/?(\?.*)?$/, '/api/bilety') : '');
+  if (ticketsUrl && window.fetch) {
+    fetch(ticketsUrl, { cache: 'no-store' })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (data) {
+        var all = data && data.tickets;
+        if (!all) return;
+        Object.keys(refs).forEach(function (id) {
+          var s = all[id], r = refs[id];
+          if (!s || typeof s.text !== 'string') return;
+          r.tickets.textContent = s.text;
+          if (s.left === 0) {
+            var off = el('span', 'tariff__btn tariff__btn--off', 'Билеты закончились');
+            off.setAttribute('aria-disabled', 'true');
+            r.btn.parentNode.replaceChild(off, r.btn);
+            r.btn = off;
+            r.note.textContent = 'Выберите другой тариф';
+            r.card.classList.add('tariff--soldout');
+          }
+        });
+        alignRows();
+      })
+      .catch(function () {});
+  }
 
   /* На компьютере выравниваем высоту одинаковых строк во всех карточках */
   function alignRows() {
