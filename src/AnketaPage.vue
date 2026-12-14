@@ -719,7 +719,7 @@ function go(n: number) {
 }
 
 
-const tariffs=[{id:"start",name:"Новичок · 2 000 ₽"},{id:"pro",name:"Продвинутый · 10 000 ₽"},{id:"expert",name:"Эксперт · 100 000 ₽"}]
+const tariffs=[{id:"start",name:"Новичок · 3 000 ₽"},{id:"pro",name:"Продвинутый · 10 000 ₽"},{id:"expert",name:"Эксперт · 100 000 ₽"}]
 const tariff = ref(tariffs.find(t=>t.id===new URLSearchParams(location.search).get("tariff"))?.id || "")
 const methods=["Оплатить российской картой","Оплатить зарубежной картой","Сделать банковский перевод"]
 const payment=ref("")

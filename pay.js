@@ -3,7 +3,7 @@
    Чтобы поменять цены, состав или ссылки — правьте только PAY_CONFIG ниже. */
 var PAY_CONFIG = {
   tariffs: [
-    { id: 'start', tickets:'Всего 30 билетов',  name: 'Новичок',  price: '2 000 ₽',    },
+    { id: 'start', tickets:'Всего 30 билетов',  name: 'Новичок',  price: '3 000 ₽',    },
     { id: 'pro', tickets:'Всего 3 билета',    name: 'Продвинутый', price: '10 000 ₽',   },
     { id: 'expert', tickets:'Билеты есть', name: 'Эксперт',     price: '100 000 ₽',  }
   ],
