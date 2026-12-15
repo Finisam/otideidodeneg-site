@@ -1478,3 +1478,43 @@ legend.an-label {
 
 .an-choice.is-on .an-box {border-color:var(--an-gold-light)}
 .an-choice:focus-within {outline:2px solid #986415;outline-offset:2px}
+
+.an-steps .an-step { min-width:0 }
+.charter {
+  position:relative; isolation:isolate; container-type:inline-size;
+  background:#f9efd5; color:#183e2c; text-align:center;
+  box-shadow:0 10px 28px #14251625;
+  font:17px/1.45 Georgia,serif; padding:0 9% 17%;
+}
+/* Preserve all four rosettes while the side engraving grows with the text. */
+.charter::before {
+  content:""; position:absolute; inset:0; z-index:-1; pointer-events:none;
+  border-image: url('./charter.png') 354 180 242 180 / 28.1cqw 14.3cqw 19.2cqw 14.3cqw / 0 stretch round;
+  mask:linear-gradient(to right,black 73%,transparent 74% 87%,black 88%),
+       linear-gradient(to top,black 14.6cqw,transparent 15.2cqw 19.3cqw,black 20cqw);
+  opacity:.48;
+}
+.charter-top {
+  display:grid; place-items:center; height:28.1cqw; padding-top:5cqw;
+  font-weight:bold; letter-spacing:.1em; text-transform:uppercase;
+  font-size:clamp(12px,3cqw,21px);
+}
+.charter h1 {font:bold clamp(26px,5vw,38px)/1.1 Georgia,serif;color:#9c2a20;margin:0 0 10px}
+.charter p {margin:0 auto 20px;width:88%;max-width:460px;font-size:1.1em}
+.charter ol {text-align:left;margin:0 3%;padding:0;list-style:none;counter-reset:rule}
+.charter li {display:flex;gap:12px;align-items:baseline;padding:10px 0;border-top:1px solid #b8a77a77;counter-increment:rule}
+.charter li:before {content:counter(rule,decimal-leading-zero);color:#79561d;font:bold 15px Georgia;flex:0 0 23px}
+.charter li:first-child {font-weight:bold}
+.charter-agree {margin:15px 4%;padding:16px 12px;display:flex;align-items:center;gap:12px;text-align:left;background:#efe5c8;border-block:3px double #a48c50;cursor:pointer;font-weight:bold}
+.charter-agree input[type=checkbox] {appearance:auto;width:24px;height:24px;flex:none;accent-color:#164831;cursor:pointer}
+.charter-agree:after {content:"";flex:none;width:clamp(54px,10vw,88px);aspect-ratio:1;background:url('./charter.png') 85.55% 75.65%/680% auto;clip-path:circle(49%)}
+.charter .an-primary {max-width:85%}
+.charter .an-primary:disabled {cursor:not-allowed;filter:grayscale(1);opacity:.52}
+@media(max-width:520px){
+ .an-steps .an-step__label {font-size:11px;letter-spacing:0}
+ .charter {font-size:16px}
+ .charter-agree {gap:8px;padding:12px 6px;font-size:15px}
+ .charter li {gap:6px}
+}
+
+.charter .charter-warning {max-width: none; margin: 12px auto 18px; padding-top: 16px; border-top: 3px double #a48c50; color: #87261c; font-size: 1em; font-weight: bold}

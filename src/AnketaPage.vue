@@ -60,12 +60,43 @@
         :aria-current="step === s.n ? 'step' : undefined"
         @click="go(s.n)"
       >
-        <span class="an-coin">{{ step > s.n ? "✓" : s.n }}</span>
+        <span class="an-coin">{{ step > s.n ? "✓" : s.n + 1 }}</span>
         <span class="an-step__label">{{ s.label }}</span>
       </button>
     </nav>
 
-    <section class="an-note" aria-live="polite">
+    <section v-if="step === 0" class="charter" aria-labelledby="rules-title">
+      <div class="charter-top">Шаг 1 из 5</div>
+      <h1 id="rules-title">ВНИМАНИЕ!</h1>
+      <p>Перед заполнением анкеты ознакомьтесь с правилами комьюнити.</p>
+      <ol>
+        <li>В нашем комьюнити запрещена любая критика.</li>
+        <li>В нашем комьюнити нет рангов, фамилий и отчеств. Здесь все просто Наташи, Саши, Лены, Димы…</li>
+        <li>Запрещены оскорбления, унижения, дискриминация, насмешки, издевательства и переход на личности.</li>
+        <li>Здесь не спорят о том, кто прав. Здесь ищут решения.</li>
+        <li>Не даём непрошеных советов.</li>
+        <li>Не перебиваем друг друга. Каждый имеет право быть услышанным.</li>
+        <li>Не обесцениваем чужие идеи, мечты, достижения и опыт.</li>
+        <li>Соблюдаем конфиденциальность. Всё личное, сказанное внутри комьюнити, остаётся внутри него.</li>
+        <li>Не навязываем свои услуги, товары, убеждения и взгляды.</li>
+        <li>Уважаем чужое время и выполняем взятые на себя обязательства.</li>
+        <li>Не обсуждаем людей за их спиной.</li>
+        <li>Не присваиваем чужие идеи и результаты труда.</li>
+        <li>Каждый имеет право на ошибку.</li>
+        <li>Вместо слов «Это невозможно» задаём вопрос «Как это можно сделать?».</li>
+        <li>Здесь мы не конкурируем друг с другом, а помогаем друг другу расти.</li>
+        <li>Относимся к другим так, как хотели бы, чтобы относились к нам.</li>
+        <li>В нашем комьюнити нет зрителей. Каждый может внести свой вклад в общий результат.</li>
+      </ol>
+      <p class="charter-warning">Человек, нарушающий правила нашего комьюнити, будет удалён безвозвратно, без возможности восстановления.</p>
+      <label class="charter-agree">
+        <input v-model="accepted" type="checkbox" required />
+        <span>Я ознакомился с правилами комьюнити и принимаю их.</span>
+      </label>
+      <button type="button" class="an-primary" :disabled="!accepted" @click="next">Далее →</button>
+    </section>
+
+    <section v-else class="an-note" aria-live="polite">
       <span class="an-rosette" aria-hidden="true" />
 
       <span class="an-bill" aria-hidden="true">
@@ -86,7 +117,7 @@
       <template v-if="!sent">
         <!-- Шаг 1. О вас -->
         <div v-if="step === 1">
-          <p class="an-kicker">Шаг 1 из 4 · О вас</p>
+          <p class="an-kicker">Шаг 2 из 5 · О вас</p>
           <h1 class="an-title">Как вас зовут и как связаться</h1>
           <p class="an-lead">
             Анкета займёт 8–10 минут. Игра идёт
@@ -332,7 +363,7 @@
 
         <!-- Шаг 2. Опыт и цели -->
         <div v-else-if="step === 2">
-          <p class="an-kicker">Шаг 2 из 4 · Опыт и цели</p>
+          <p class="an-kicker">Шаг 3 из 5 · Опыт и цели</p>
           <h1 class="an-title">Что вы умеете и чего хотите</h1>
           <p class="an-lead">
             Пишите простыми словами: где работали, что делали руками, что
@@ -436,7 +467,7 @@
 
         <!-- Шаг 3. Мой баланс -->
         <div v-else-if="step === 3">
-          <p class="an-kicker">Шаг 3 из 4 · Баланс</p>
+          <p class="an-kicker">Шаг 4 из 5 · Баланс</p>
           <h1 class="an-title">Мой баланс</h1>
           <p class="an-lead">
             Насколько вы сейчас довольны каждой сферой жизни. Протяните полоску
@@ -460,7 +491,7 @@
 
         <!-- Шаг 4. Чем могу поделиться -->
         <div v-else>
-          <p class="an-kicker">Шаг 4 из 4 · Вклад</p>
+          <p class="an-kicker">Шаг 5 из 5 · Вклад</p>
           <h1 class="an-title">Чем могу поделиться?</h1>
           <p class="an-lead">
             Сколько каждого ресурса вы готовы вложить в общий проект: время,
@@ -495,7 +526,7 @@
 <p v-if="serverError" class="an-err">{{ serverError }}</p>
 
         <div class="an-actions">
-          <button v-if="step > 1" type="button" class="an-ghost" @click="back">
+          <button v-if="step > 0" type="button" class="an-ghost" @click="back">
             Назад
           </button>
           <span v-else class="an-progress-note">8–10 минут · 4 шага</span>
@@ -541,6 +572,7 @@ import type { WheelSector } from "./wheel-types";
 const props = defineProps<{ token?: string; requestId?: string }>();
 
 const steps = [
+  { n: 0, label: "Правила" },
   { n: 1, label: "О вас" },
   { n: 2, label: "Опыт" },
   { n: 3, label: "Баланс" },
@@ -622,7 +654,8 @@ const form = reactive({
 });
 
 const participantId = ref("");
-const step = ref(1);
+const accepted = ref(false);
+const step = ref(0);
 const sent = ref(false);
 const sending = ref(false);
 const serverError = ref("");
@@ -701,19 +734,20 @@ function validate(): boolean {
 }
 
 function next() {
-  if (!validate()) return;
+  if (!accepted.value) return;
+  if (step.value !== 0 && !validate()) return;
   step.value = Math.min(4, step.value + 1);
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
 function back() {
   clearErrors();
-  step.value = Math.max(1, step.value - 1);
+  step.value = Math.max(0, step.value - 1);
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
 function go(n: number) {
-  if (n > step.value) return;
+  if (n > step.value || (n > 0 && !accepted.value)) return;
   clearErrors();
   step.value = n;
 }
@@ -724,6 +758,7 @@ const tariff = ref(tariffs.find(t=>t.id===new URLSearchParams(location.search).g
 const methods=["Оплатить российской картой","Оплатить зарубежной картой","Сделать банковский перевод"]
 const payment=ref("")
 function submit(method:string){
+  if (!accepted.value || step.value !== 4) return;
  if(!validate())return
  if(!tariff.value){errors.tariff="Сначала выберите тариф.";return}
  payment.value=method

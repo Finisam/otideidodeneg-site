@@ -5,6 +5,21 @@ const A='https://wtpflp.chatium.ru/ot-idei-do-deneg/anketa';require('assert').de
 /* Анкету проверяем в локальном демо: без тарифа (как с монеты) и с тарифом start (как с первой кнопки). */
 await p.goto(new URL(width===375?'opros/index.html':'opros/index.html?tariff=start',p.url()).href);
 const l=s=>p.locator(s),next=()=>l('.an-primary').click(),check=async i=>{console.log(width,i,await p.evaluate(()=>[document.documentElement.scrollWidth,document.querySelector('h1,h2')?.innerText]));await p.screenshot({path:__dirname+'/'+width+'-form'+i+'.jpg'})};
+const agree=l('.charter input'), start=l('.charter button');
+const verify=require('assert');
+verify.equal(await l('.charter li').count(),17);
+verify.equal(await l('.charter-warning + .charter-agree').count(),1);
+verify.equal(await l('.charter-warning').innerText(),'Человек, нарушающий правила нашего комьюнити, будет удалён безвозвратно, без возможности восстановления.');
+verify(await start.isDisabled());
+verify.equal(await l('.an-step:disabled').count(),4);
+verify.equal(await l('.an-note').count(),0);
+verify.equal(await p.evaluate(()=>document.documentElement.scrollWidth),width);
+await l('.charter').screenshot({path:__dirname+'/'+width+'-rules.png'});
+await agree.check();await start.click();
+await l('input').first().fill('Тестов');await l('.an-ghost').click();
+await agree.uncheck();verify(await start.isDisabled());verify(await l('.an-step').nth(1).isDisabled());
+await agree.check();await start.click();verify.equal(await l('input').first().inputValue(),'Тестов');
+await l('input').first().fill('');
 await check(1);await next();console.log('errors',await l('.an-err').count());
 for(let [i,x] of ['Тестов','Тест','+10000000000','test@example.org','','1990-01-01'].entries())await l('input').nth(i).fill(x);
 for(let i=0;i<4;i++)await l('input[type=checkbox]').nth(i).press('Space');await next();await check(2);
