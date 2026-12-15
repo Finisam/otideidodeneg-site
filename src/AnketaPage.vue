@@ -520,7 +520,7 @@
 <label for="plan">Тариф</label>
 <select id="plan" v-model="tariff" @change="clearErrors">
 <option disabled value="">Выберите тариф</option>
-<option v-for="t in tariffs" :value="t.id" :key="t.id">{{t.name}}</option></select>
+<option v-for="t in tariffs" :value="t.id" :key="t.id" :disabled="t.id==='expert'">{{t.name}}</option></select>
 <p v-if="errors.tariff" class="an-err" role="alert">{{errors.tariff}}</p>
 <p>Выберите способ оплаты. В предпросмотре деньги не списываются.</p>
 <button v-for="m in methods" :key="m" class="an-primary method" type="button" @click="submit(m)">{{m}}</button>
@@ -755,14 +755,14 @@ function go(n: number) {
 }
 
 
-const tariffs=[{id:"start",name:"Новичок · 3 000 ₽"},{id:"pro",name:"Продвинутый · 10 000 ₽"},{id:"expert",name:"Эксперт · 100 000 ₽"}]
-const tariff = ref(tariffs.find(t=>t.id===new URLSearchParams(location.search).get("tariff"))?.id || "")
+const tariffs=[{id:"start",name:"Новичок · 3 000 ₽"},{id:"pro",name:"Продвинутый · 10 000 ₽"},{id:"expert",name:"Эксперт · 100 000 ₽ — Билетов уже нет"}]
+const tariff = ref(tariffs.find(t=>t.id!=="expert" && t.id===new URLSearchParams(location.search).get("tariff"))?.id || "")
 const methods=["Оплатить российской картой","Оплатить зарубежной картой","Сделать банковский перевод"]
 const payment=ref("")
 function submit(method:string){
   if (!accepted.value || step.value !== 4) return;
  if(!validate())return
- if(!tariff.value){errors.tariff="Сначала выберите тариф.";return}
+ if(!tariff.value || tariff.value==="expert"){errors.tariff="Сначала выберите тариф.";return}
  payment.value=method
  sent.value=true
  window.scrollTo(0,0)

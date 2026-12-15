@@ -1,7 +1,7 @@
 const {chromium}=require('playwright-core');
-(async()=>{let b=await chromium.launch({channel:'msedge'});try{for(let width of [320,375,1280]){let p=await b.newPage({viewport:{width,height:870},deviceScaleFactor:1,reducedMotion:'reduce'});p.setDefaultTimeout(10000);p.on('pageerror',e=>console.log(e.message));await p.route('https://**',r=>r.request().url().startsWith(process.env.TEST_SITE||'file:')?r.continue():r.abort());await p.goto(process.env.TEST_SITE||require('url').pathToFileURL(process.cwd()+'/index.html').href);let links=await p.locator('#joinCoin,.tariff__btn').evaluateAll(a=>a.map(x=>x.href));console.log(links);
+(async()=>{let b=await chromium.launch({channel:'msedge'});try{for(let width of [320,375,1280]){let p=await b.newPage({viewport:{width,height:870},deviceScaleFactor:1,reducedMotion:'reduce'});p.setDefaultTimeout(10000);p.on('pageerror',e=>console.log(e.message));await p.route('https://**',r=>r.request().url().startsWith(process.env.TEST_SITE||'file:')?r.continue():r.abort());await p.goto(process.env.TEST_SITE||require('url').pathToFileURL(process.cwd()+'/index.html').href);let links=await p.locator('#joinCoin,a.tariff__btn').evaluateAll(a=>a.map(x=>x.href));console.log(links);
 /* Все пути к оплате ведут в рабочую анкету Chatium; сам Chatium тест не открывает. */
-const A='https://wtpflp.chatium.ru/ot-idei-do-deneg/anketa';require('assert').deepEqual(links,[A,A+'?tariff=start',A+'?tariff=pro',A+'?tariff=expert']);
+const A='https://wtpflp.chatium.ru/ot-idei-do-deneg/anketa';require('assert').deepEqual(links,[A,A+'?tariff=start',A+'?tariff=pro']);
 /* Анкету проверяем в локальном демо: без тарифа (как с монеты) и с тарифом start (как с первой кнопки). */
 await p.goto(new URL(width<=375?'opros/index.html':'opros/index.html?tariff=start',p.url()).href);
 const l=s=>p.locator(s),next=()=>l('.an-primary').click(),check=async i=>{console.log(width,i,await p.evaluate(()=>[document.documentElement.scrollWidth,document.querySelector('h1,h2')?.innerText]));await p.screenshot({path:__dirname+'/'+width+'-form'+i+'.jpg'})};
@@ -38,7 +38,7 @@ await next();await l('.an-ghost').click();await count(4);await next();console.lo
 
 for(let i of [3,4]){await check(i);let rows=l('.an-ws__range');if(i===4){await l('.method').first().click();assert.equal(await l('.chosen').count(),0)}
 for(let x of await rows.all())await x.press('End');if(i===3)await next()}
-if(width<=375){await l('.method').first().click();assert.equal(await l('.chosen').count(),0);await l('#plan').selectOption('expert')}else assert.equal(await l('#plan').inputValue(),'start');
+if(width<=375){await l('.method').first().click();assert.equal(await l('.chosen').count(),0);assert(await l('#plan option[value=expert]').isDisabled());await l('#plan').selectOption('pro')}else assert.equal(await l('#plan').inputValue(),'start');
 await l('.payment').screenshot({path:__dirname+'/'+width+'-methods.jpg'});
 for(let i=0;i<3;i++){let x=l('.method').nth(i),title=await x.innerText();await x.click();assert.equal(await l('.chosen').innerText(),title);assert.equal(await l('.help a').getAttribute('href'),'https://t.me/keysgenius');assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth),width);await l('.an-ghost').click()}console.log('methods OK',width)
 }}finally{await b.close()}})()
