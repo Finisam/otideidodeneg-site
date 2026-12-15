@@ -23,7 +23,8 @@ const srv = http.createServer((q, r) => {
     assert.equal(await t('pro').locator('.tariff__tickets').textContent(), 'Билеты закончились');
     assert.equal(await t('pro').locator('a.tariff__btn').count(), 0, 'у Продвинутого ссылки на анкету нет');
     assert.equal(await t('pro').locator('.tariff__btn--off').textContent(), 'Билеты закончились');
-    assert.equal(await t('expert').locator('.tariff__tickets').textContent(), 'Билеты есть');
+    assert.equal(await t('expert').locator('.tariff__tickets').textContent(), 'Билетов уже нет');
+    assert(await t('expert').locator('button:disabled').count() === 1);
     await p.locator('#pay .tariffs').screenshot({ path: path.join(process.env.SHOT_DIR || __dirname, 'bilety-' + path.basename(root) + '.png') });
     // Без ответа Chatium остаются подписи из pay.js
     const p2 = await b.newPage();
@@ -31,7 +32,7 @@ const srv = http.createServer((q, r) => {
     await p2.goto('http://localhost:' + srv.address().port + '/');
     await p2.waitForTimeout(800);
     assert.equal(await p2.locator('#pay .tariff--start .tariff__tickets').textContent(), 'Всего 30 билетов');
-    assert.equal(await p2.locator('#pay a.tariff__btn').count(), 3);
+    assert.equal(await p2.locator('#pay a.tariff__btn').count(), 2);
     console.log('bilety OK', path.basename(root));
   } finally { await b.close(); srv.close(); }
 })().catch((e) => { console.error(e); process.exitCode = 1; });

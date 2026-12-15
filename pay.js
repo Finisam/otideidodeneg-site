@@ -5,7 +5,7 @@ var PAY_CONFIG = {
   tariffs: [
     { id: 'start', tickets:'Всего 30 билетов',  name: 'Новичок',  price: '3 000 ₽',    },
     { id: 'pro', tickets:'Всего 3 билета',    name: 'Продвинутый', price: '10 000 ₽',   },
-    { id: 'expert', tickets:'Билеты есть', name: 'Эксперт',     price: '100 000 ₽',  }
+    { id: 'expert', tickets:'Билетов уже нет', closed:true, name: 'Эксперт',     price: '100 000 ₽',  }
   ],
   /* Каждая строка: текст и в каких тарифах она входит (порядок как в tariffs). */
   features: [
@@ -69,7 +69,13 @@ var PAY_CONFIG = {
     /* Порядок (решение Alex 14.12.2026): «Оплатить» → анкета → после анкеты ссылка на оплату. */
     var formUrl = (window.siteConfig || {}).formUrl;
     var target = (formUrl ? formUrl + (formUrl.indexOf('?') < 0 ? '?' : '&') + 'tariff=' + t.id : '');
-    if (target) {
+    if (t.closed) {
+      card.classList.add('tariff--soldout');
+      btn = el('button', 'tariff__btn tariff__btn--off', 'Оплатить');
+      btn.type = 'button';
+      btn.disabled = true;
+      note = 'Выберите другой тариф';
+    } else if (target) {
       btn = el('a', 'tariff__btn', 'Оплатить');
       btn.href = target; btn.target = '_blank'; btn.rel = 'noopener noreferrer';
       btn.setAttribute('aria-label', 'Оплатить тариф «' + t.name + '», ' + t.price + ' — сначала откроется анкета');
@@ -85,7 +91,7 @@ var PAY_CONFIG = {
     foot.appendChild(btn);
     var noteEl = el('p', 'tariff__soon', note);
     foot.appendChild(noteEl);
-    refs[t.id] = { card: card, tickets: tk, btn: btn, note: noteEl };
+    if (!t.closed) refs[t.id] = { card: card, tickets: tk, btn: btn, note: noteEl };
     card.appendChild(head); card.appendChild(price); card.appendChild(list); card.appendChild(foot);
     box.appendChild(card);
   });
