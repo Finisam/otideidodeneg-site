@@ -1,19 +1,23 @@
 const {chromium}=require('playwright-core');
-(async()=>{let b=await chromium.launch({channel:'msedge'});try{for(let width of [375,1280]){let p=await b.newPage({viewport:{width,height:870},deviceScaleFactor:.7,reducedMotion:'reduce'});p.setDefaultTimeout(10000);p.on('pageerror',e=>console.log(e.message));await p.route('https://**',r=>r.request().url().startsWith(process.env.TEST_SITE||'file:')?r.continue():r.abort());await p.goto(process.env.TEST_SITE||require('url').pathToFileURL(process.cwd()+'/index.html').href);let links=await p.locator('#joinCoin,.tariff__btn').evaluateAll(a=>a.map(x=>x.href));console.log(links);
+(async()=>{let b=await chromium.launch({channel:'msedge'});try{for(let width of [320,375,1280]){let p=await b.newPage({viewport:{width,height:870},deviceScaleFactor:1,reducedMotion:'reduce'});p.setDefaultTimeout(10000);p.on('pageerror',e=>console.log(e.message));await p.route('https://**',r=>r.request().url().startsWith(process.env.TEST_SITE||'file:')?r.continue():r.abort());await p.goto(process.env.TEST_SITE||require('url').pathToFileURL(process.cwd()+'/index.html').href);let links=await p.locator('#joinCoin,.tariff__btn').evaluateAll(a=>a.map(x=>x.href));console.log(links);
 /* Все пути к оплате ведут в рабочую анкету Chatium; сам Chatium тест не открывает. */
 const A='https://wtpflp.chatium.ru/ot-idei-do-deneg/anketa';require('assert').deepEqual(links,[A,A+'?tariff=start',A+'?tariff=pro',A+'?tariff=expert']);
 /* Анкету проверяем в локальном демо: без тарифа (как с монеты) и с тарифом start (как с первой кнопки). */
-await p.goto(new URL(width===375?'opros/index.html':'opros/index.html?tariff=start',p.url()).href);
+await p.goto(new URL(width<=375?'opros/index.html':'opros/index.html?tariff=start',p.url()).href);
 const l=s=>p.locator(s),next=()=>l('.an-primary').click(),check=async i=>{console.log(width,i,await p.evaluate(()=>[document.documentElement.scrollWidth,document.querySelector('h1,h2')?.innerText]));await p.screenshot({path:__dirname+'/'+width+'-form'+i+'.jpg'})};
 const agree=l('.charter input'), start=l('.charter button');
 const verify=require('assert');
-verify.equal(await l('.charter li').count(),17);
-verify.equal(await l('.charter-warning + .charter-agree').count(),1);
-verify.equal(await l('.charter-warning').innerText(),'Человек, нарушающий правила нашего комьюнити, будет удалён безвозвратно, без возможности восстановления.');
+verify.equal(await l('.charter li').count(),18);
+verify.equal(await l('.charter-warning + .charter-respect + .charter-agree').count(),1);
+verify.equal(await l('.charter-warning').innerText(),'Нарушитель будет немедленно и безвозвратно удалён из всех наших сообществ и всех проектов, в которых он участвует. Без предупреждений, обсуждений, исключений и возможности восстановления.');
 verify(await start.isDisabled());
 verify.equal(await l('.an-step:disabled').count(),4);
 verify.equal(await l('.an-note').count(),0);
 verify.equal(await p.evaluate(()=>document.documentElement.scrollWidth),width);
+verify.equal(await l('.charter li').last().innerText(),'ИИ-помощник постоянно контролирует соблюдение правил во всех чатах нашего комьюнити.');
+verify((await l('.charter li').nth(2).innerText()).includes('моральные, физические и психологические'));
+await p.evaluate(()=>document.fonts.ready);
+verify(await p.evaluate(()=>document.fonts.check('700 32px CharterTT','ВНИМАНИЕ')));
 await l('.charter').screenshot({path:__dirname+'/'+width+'-rules.png'});
 await agree.check();await start.click();
 await l('input').first().fill('Тестов');await l('.an-ghost').click();
@@ -34,7 +38,7 @@ await next();await l('.an-ghost').click();await count(4);await next();console.lo
 
 for(let i of [3,4]){await check(i);let rows=l('.an-ws__range');if(i===4){await l('.method').first().click();assert.equal(await l('.chosen').count(),0)}
 for(let x of await rows.all())await x.press('End');if(i===3)await next()}
-if(width===375){await l('.method').first().click();assert.equal(await l('.chosen').count(),0);await l('#plan').selectOption('expert')}else assert.equal(await l('#plan').inputValue(),'start');
+if(width<=375){await l('.method').first().click();assert.equal(await l('.chosen').count(),0);await l('#plan').selectOption('expert')}else assert.equal(await l('#plan').inputValue(),'start');
 await l('.payment').screenshot({path:__dirname+'/'+width+'-methods.jpg'});
 for(let i=0;i<3;i++){let x=l('.method').nth(i),title=await x.innerText();await x.click();assert.equal(await l('.chosen').innerText(),title);assert.equal(await l('.help a').getAttribute('href'),'https://t.me/keysgenius');assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth),width);await l('.an-ghost').click()}console.log('methods OK',width)
 }}finally{await b.close()}})()

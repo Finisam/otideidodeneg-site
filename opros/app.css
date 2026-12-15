@@ -1480,11 +1480,15 @@ legend.an-label {
 .an-choice:focus-within {outline:2px solid #986415;outline-offset:2px}
 
 .an-steps .an-step { min-width:0 }
+@font-face{font-family:CharterTT;src:url('./old-standard-tt-400-latin.woff2') format('woff2');font-weight:400;font-display:swap;unicode-range:U+0000-024F,U+2000-206F}
+@font-face{font-family:CharterTT;src:url('./old-standard-tt-400-cyrillic.woff2') format('woff2');font-weight:400;font-display:swap;unicode-range:U+0400-052F}
+@font-face{font-family:CharterTT;src:url('./old-standard-tt-700-latin.woff2') format('woff2');font-weight:700;font-display:swap;unicode-range:U+0000-024F,U+2000-206F}
+@font-face{font-family:CharterTT;src:url('./old-standard-tt-700-cyrillic.woff2') format('woff2');font-weight:700;font-display:swap;unicode-range:U+0400-052F}
 .charter {
   position:relative; isolation:isolate; container-type:inline-size;
   background:#f9efd5; color:#183e2c; text-align:center;
   box-shadow:0 10px 28px #14251625;
-  font:17px/1.45 Georgia,serif; padding:0 9% 17%;
+  font:20px/1.42 CharterTT,Georgia,serif; padding:0 9% 17%;
 }
 /* Preserve all four rosettes while the side engraving grows with the text. */
 .charter::before {
@@ -1499,11 +1503,11 @@ legend.an-label {
   font-weight:bold; letter-spacing:.1em; text-transform:uppercase;
   font-size:clamp(12px,3cqw,21px);
 }
-.charter h1 {font:bold clamp(26px,5vw,38px)/1.1 Georgia,serif;color:#9c2a20;margin:0 0 10px}
+.charter h1 {font:bold clamp(23px,10cqw,44px)/1.15 CharterTT,Georgia,serif;letter-spacing:.055em;color:#85271d;-webkit-text-stroke:.025em currentColor;text-shadow:1px 1px #fffae7,2px 2px #977652,3px 3px #c2ac83;margin:6px 0 12px}
 .charter p {margin:0 auto 20px;width:88%;max-width:460px;font-size:1.1em}
 .charter ol {text-align:left;margin:0 3%;padding:0;list-style:none;counter-reset:rule}
 .charter li {display:flex;gap:12px;align-items:baseline;padding:10px 0;border-top:1px solid #b8a77a77;counter-increment:rule}
-.charter li:before {content:counter(rule,decimal-leading-zero);color:#79561d;font:bold 15px Georgia;flex:0 0 23px}
+.charter li:before {content:counter(rule,decimal-leading-zero);color:#79561d;font:bold 16px CharterTT,Georgia;flex:0 0 23px}
 .charter li:first-child {font-weight:bold}
 .charter-agree {margin:15px 4%;padding:16px 12px;display:flex;align-items:center;gap:12px;text-align:left;background:#efe5c8;border-block:3px double #a48c50;cursor:pointer;font-weight:bold}
 .charter-agree input[type=checkbox] {appearance:auto;width:24px;height:24px;flex:none;accent-color:#164831;cursor:pointer}
@@ -1512,9 +1516,21 @@ legend.an-label {
 .charter .an-primary:disabled {cursor:not-allowed;filter:grayscale(1);opacity:.52}
 @media(max-width:520px){
  .an-steps .an-step__label {font-size:11px;letter-spacing:0}
- .charter {font-size:16px}
- .charter-agree {gap:8px;padding:12px 6px;font-size:15px}
+ .charter {font-size:18px}
+ .charter-agree {gap:8px;padding:12px 6px;font-size:17px}
  .charter li {gap:6px}
 }
 
 .charter .charter-warning {max-width: none; margin: 12px auto 18px; padding-top: 16px; border-top: 3px double #a48c50; color: #87261c; font-size: 1em; font-weight: bold}
+
+.charter .charter-respect {font-weight:700;color:#194934;max-width:32em;margin:18px auto}
+
+.charter li,.charter p:first-of-type {-webkit-text-stroke:.012em currentColor}
+.charter p,.charter-agree span {text-wrap:balance}
+.charter li {text-wrap:pretty}
+@media(max-width:420px){
+  .charter-agree {display:grid;grid-template-columns:24px 1fr;gap:10px}
+  .charter-agree:after {grid-column:1/-1;justify-self:center;width:66px}
+  .charter-agree input[type=checkbox] {margin:0}
+  .charter li:before {flex-basis:19px}
+}
