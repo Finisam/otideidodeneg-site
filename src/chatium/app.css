@@ -1625,10 +1625,10 @@ body.an-body {
 }
 
 .an-steps .an-step { min-width:0 }
-@font-face{font-family:CharterTT;src:url('./old-standard-tt-400-latin.woff2') format('woff2');font-weight:400;font-display:swap;unicode-range:U+0000-024F,U+2000-206F}
-@font-face{font-family:CharterTT;src:url('./old-standard-tt-400-cyrillic.woff2') format('woff2');font-weight:400;font-display:swap;unicode-range:U+0400-052F}
-@font-face{font-family:CharterTT;src:url('./old-standard-tt-700-latin.woff2') format('woff2');font-weight:700;font-display:swap;unicode-range:U+0000-024F,U+2000-206F}
-@font-face{font-family:CharterTT;src:url('./old-standard-tt-700-cyrillic.woff2') format('woff2');font-weight:700;font-display:swap;unicode-range:U+0400-052F}
+@font-face{font-family:CharterTT;src:url('https://ot-idei-do-deneg.com/opros/old-standard-tt-400-latin.woff2') format('woff2');font-weight:400;font-display:swap;unicode-range:U+0000-024F,U+2000-206F}
+@font-face{font-family:CharterTT;src:url('https://ot-idei-do-deneg.com/opros/old-standard-tt-400-cyrillic.woff2') format('woff2');font-weight:400;font-display:swap;unicode-range:U+0400-052F}
+@font-face{font-family:CharterTT;src:url('https://ot-idei-do-deneg.com/opros/old-standard-tt-700-latin.woff2') format('woff2');font-weight:700;font-display:swap;unicode-range:U+0000-024F,U+2000-206F}
+@font-face{font-family:CharterTT;src:url('https://ot-idei-do-deneg.com/opros/old-standard-tt-700-cyrillic.woff2') format('woff2');font-weight:700;font-display:swap;unicode-range:U+0400-052F}
 .charter {
   position:relative; isolation:isolate; container-type:inline-size;
   background:#f9efd5; color:#183e2c; text-align:center;
@@ -1638,7 +1638,7 @@ body.an-body {
 /* Preserve all four rosettes while the side engraving grows with the text. */
 .charter::before {
   content:""; position:absolute; inset:0; z-index:-1; pointer-events:none;
-  border-image: url('./charter.png') 354 180 242 180 / 28.1cqw 14.3cqw 19.2cqw 14.3cqw / 0 stretch round;
+  border-image: url('https://ot-idei-do-deneg.com/opros/charter.png') 354 180 242 180 / 28.1cqw 14.3cqw 19.2cqw 14.3cqw / 0 stretch round;
   mask:linear-gradient(to right,black 73%,transparent 74% 87%,black 88%),
        linear-gradient(to top,black 14.6cqw,transparent 15.2cqw 19.3cqw,black 20cqw);
   opacity:.48;
@@ -1656,7 +1656,7 @@ body.an-body {
 .charter li:first-child {font-weight:bold}
 .charter-agree {margin:15px 4%;padding:16px 12px;display:flex;align-items:center;gap:12px;text-align:left;background:#efe5c8;border-block:3px double #a48c50;cursor:pointer;font-weight:bold}
 .charter-agree input[type=checkbox] {appearance:auto;width:24px;height:24px;flex:none;accent-color:#164831;cursor:pointer}
-.charter-agree:after {content:"";flex:none;width:clamp(54px,10vw,88px);aspect-ratio:1;background:url('./charter.png') 85.55% 75.65%/680% auto;clip-path:circle(49%)}
+.charter-agree:after {content:"";flex:none;width:clamp(54px,10vw,88px);aspect-ratio:1;background:url('https://ot-idei-do-deneg.com/opros/charter.png') 85.55% 75.65%/680% auto;clip-path:circle(49%)}
 .charter .an-primary {max-width:85%}
 .charter .an-primary:disabled {cursor:not-allowed;filter:grayscale(1);opacity:.52}
 @media(max-width:520px){

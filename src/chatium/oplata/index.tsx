@@ -5,6 +5,7 @@ import {
   PAY_HELP_TELEGRAM,
   PAY_METHODS,
   PAYMENT_LINKS,
+  TICKET_LIMITS,
   payMethodLabel,
   tariffLabel,
   toPayMethod,
@@ -92,6 +93,14 @@ export const oplataPage = app
         <div class="alt">
           <a href={SITE}>Вернуться на сайт игры</a>
         </div>,
+      ]);
+    }
+
+    if (TICKET_LIMITS[tariff] === 0) {
+      return page([
+        <p class="kicker">{tariffLabel(tariff)}</p>,
+        <h1>Билетов уже нет</h1>,
+        <a class="btn" href={SITE + "#pay"}>Посмотреть другие тарифы</a>,
       ]);
     }
 

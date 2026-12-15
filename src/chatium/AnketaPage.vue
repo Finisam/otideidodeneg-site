@@ -116,99 +116,128 @@
         <span>№ 000 118</span>
       </div>
 
-      <template v-if="!sent">
+      <div v-if="problem" class="an-field">
+        <p class="an-kicker">Ссылка на анкету</p>
+        <h1 class="an-title">Ссылка не подходит</h1>
+        <p class="an-lead">{{ problem }}</p>
+        <p class="an-hint">
+          Напишите организатору в Telegram:
+          <a
+            :href="PAY_HELP_TELEGRAM"
+            target="_blank"
+            rel="noopener noreferrer"
+            >{{ PAY_HELP_TELEGRAM }}</a
+          >.
+        </p>
+      </div>
+
+      <template v-if="!sent && !problem">
         <!-- Шаг 1. О вас -->
         <div v-if="step === 1">
           <p class="an-kicker">Шаг 2 из 5 · О вас</p>
-          <h1 class="an-title">Как вас зовут и как связаться</h1>
+          <h1 class="an-title">
+            {{ known ? "О вас" : "Как вас зовут и как связаться" }}
+          </h1>
           <p class="an-lead">
             Анкета займёт 8–10 минут. Игра идёт
             <b>по московскому времени (UTC+3)</b>, другого времени нет.
           </p>
 
-          <div class="an-row2">
-            <div class="an-field" :class="{ 'is-bad': errors.lastName }">
-              <label class="an-label" for="lastName"
-                ><span class="an-num">1.</span> Фамилия</label
-              >
-              <input
-                id="lastName"
-                v-model.trim="form.lastName"
-                class="an-input"
-                type="text"
-                autocomplete="family-name"
-              />
-              <p v-if="errors.lastName" class="an-err">{{ errors.lastName }}</p>
-            </div>
-
-            <div class="an-field" :class="{ 'is-bad': errors.name }">
-              <label class="an-label" for="name"
-                ><span class="an-num">2.</span> Имя</label
-              >
-              <input
-                id="name"
-                v-model.trim="form.name"
-                class="an-input"
-                type="text"
-                autocomplete="given-name"
-              />
-              <p v-if="errors.name" class="an-err">{{ errors.name }}</p>
-            </div>
-          </div>
-
-          <div class="an-field" :class="{ 'is-bad': errors.phone }">
-            <label class="an-label" for="phone"
-              ><span class="an-num">3.</span> Телефон</label
-            >
-            <input
-              id="phone"
-              v-model.trim="form.phone"
-              class="an-input"
-              type="tel"
-              inputmode="tel"
-              autocomplete="tel"
-              placeholder="+7 900 000-00-00"
-            />
-            <p v-if="errors.phone" class="an-err">{{ errors.phone }}</p>
-          </div>
-
-          <div class="an-field" :class="{ 'is-bad': errors.email }">
-            <label class="an-label" for="email"
-              ><span class="an-num">4.</span> Email</label
-            >
-            <input
-              id="email"
-              v-model.trim="form.email"
-              class="an-input"
-              type="email"
-              inputmode="email"
-              autocomplete="email"
-              placeholder="name@example.com"
-            />
+          <div v-if="known" class="an-field">
+            <span class="an-label">Контакты из заявки</span>
+            <p class="an-hint">{{ knownLine }}</p>
             <p class="an-hint">
-              На этот адрес придут письма о допуске и оплате.
+              Если что-то изменилось, напишите в Telegram — поправим.
             </p>
-            <p v-if="errors.email" class="an-err">{{ errors.email }}</p>
           </div>
 
-          <div class="an-field">
-            <label class="an-label" for="telegram">
-              <span class="an-num">5.</span> Telegram<span class="an-opt"
-                >по желанию</span
+          <template v-else>
+            <div class="an-row2">
+              <div class="an-field" :class="{ 'is-bad': errors.lastName }">
+                <label class="an-label" for="lastName"
+                  ><span class="an-num">1.</span> Фамилия</label
+                >
+                <input
+                  id="lastName"
+                  v-model.trim="form.lastName"
+                  class="an-input"
+                  type="text"
+                  autocomplete="family-name"
+                />
+                <p v-if="errors.lastName" class="an-err">
+                  {{ errors.lastName }}
+                </p>
+              </div>
+
+              <div class="an-field" :class="{ 'is-bad': errors.name }">
+                <label class="an-label" for="name"
+                  ><span class="an-num">2.</span> Имя</label
+                >
+                <input
+                  id="name"
+                  v-model.trim="form.name"
+                  class="an-input"
+                  type="text"
+                  autocomplete="given-name"
+                />
+                <p v-if="errors.name" class="an-err">{{ errors.name }}</p>
+              </div>
+            </div>
+
+            <div class="an-field" :class="{ 'is-bad': errors.phone }">
+              <label class="an-label" for="phone"
+                ><span class="an-num">3.</span> Телефон</label
               >
-            </label>
-            <input
-              id="telegram"
-              v-model.trim="form.telegram"
-              class="an-input"
-              type="text"
-              placeholder="@имя"
-            />
-          </div>
+              <input
+                id="phone"
+                v-model.trim="form.phone"
+                class="an-input"
+                type="tel"
+                inputmode="tel"
+                autocomplete="tel"
+                placeholder="+7 900 000-00-00"
+              />
+              <p v-if="errors.phone" class="an-err">{{ errors.phone }}</p>
+            </div>
+
+            <div class="an-field" :class="{ 'is-bad': errors.email }">
+              <label class="an-label" for="email"
+                ><span class="an-num">4.</span> Email</label
+              >
+              <input
+                id="email"
+                v-model.trim="form.email"
+                class="an-input"
+                type="email"
+                inputmode="email"
+                autocomplete="email"
+                placeholder="name@example.com"
+              />
+              <p class="an-hint">
+                На этот адрес придут письма о допуске и оплате.
+              </p>
+              <p v-if="errors.email" class="an-err">{{ errors.email }}</p>
+            </div>
+
+            <div class="an-field">
+              <label class="an-label" for="telegram">
+                <span class="an-num">5.</span> Telegram<span class="an-opt"
+                  >по желанию</span
+                >
+              </label>
+              <input
+                id="telegram"
+                v-model.trim="form.telegram"
+                class="an-input"
+                type="text"
+                placeholder="@имя"
+              />
+            </div>
+          </template>
 
           <div class="an-field" :class="{ 'is-bad': errors.birthDate }">
             <label class="an-label" for="birthDate">
-              <span class="an-num">6.</span> Дата рождения
+              <span class="an-num">{{ num(6) }}.</span> Дата рождения
             </label>
             <input
               id="birthDate"
@@ -225,7 +254,9 @@
           </div>
 
           <div class="an-field" :class="{ 'is-bad': errors.age18 }">
-            <span class="an-label"><span class="an-num">7.</span> Возраст</span>
+            <span class="an-label"
+              ><span class="an-num">{{ num(7) }}.</span> Возраст</span
+            >
             <label
               class="an-check"
               :class="{ 'is-on': form.age18, 'is-bad': errors.age18 }"
@@ -244,7 +275,7 @@
 
           <div class="an-field" :class="{ 'is-bad': errors.consentData }">
             <span class="an-label"
-              ><span class="an-num">8.</span> Согласие</span
+              ><span class="an-num">{{ num(8) }}.</span> Согласие</span
             >
             <label
               class="an-check"
@@ -280,7 +311,7 @@
 
           <div class="an-field" :class="{ 'is-bad': errors.recordingAck }">
             <span class="an-label">
-              <span class="an-num">9.</span> Запись игры
+              <span class="an-num">{{ num(9) }}.</span> Запись игры
             </span>
             <label
               class="an-check"
@@ -314,7 +345,7 @@
 
           <div class="an-field" :class="{ 'is-bad': errors.consentMedia }">
             <span class="an-label">
-              <span class="an-num">10.</span> Публикация
+              <span class="an-num">{{ num(10) }}.</span> Публикация
             </span>
             <label
               class="an-check"
@@ -343,7 +374,7 @@
 
           <div class="an-field">
             <span class="an-label">
-              <span class="an-num">11.</span> По желанию
+              <span class="an-num">{{ num(11) }}.</span> По желанию
             </span>
 
             <label class="an-check" :class="{ 'is-on': form.consentNews }">
@@ -531,7 +562,7 @@
               >
                 {{ t.title }} · {{ t.price
                 }}{{
-                  tickets[t.id] ? " — " + tickets[t.id].text.toLowerCase() : ""
+                  t.id === "expert" ? " — Билетов уже нет" : (tickets[t.id]?.text ? " — " + tickets[t.id]?.text?.toLowerCase() : "")
                 }}
               </option>
             </select>
@@ -606,7 +637,7 @@
         </div>
       </template>
 
-      <div v-else class="an-done">
+      <div v-else-if="!problem" class="an-done">
         <div class="an-done__coin" aria-hidden="true">✓</div>
         <h2>Спасибо, анкета заполнена</h2>
         <p v-if="participantId" class="an-number">
@@ -630,7 +661,7 @@
 </template>
 
 <script setup lang="ts">
-import { onMounted, reactive, ref } from "vue";
+import { computed, onMounted, reactive, ref } from "vue";
 import WheelScore from "./WheelScore.vue";
 import type { WheelSector } from "./wheel-types";
 import { anketaSubmit } from "../api/anketa";
@@ -644,7 +675,33 @@ import {
   type TariffId,
 } from "../lib/tariffs";
 
-const props = defineProps<{ token?: string; requestId?: string }>();
+type ContactPrefill = {
+  lastName: string;
+  name: string;
+  phone: string;
+  email: string;
+  telegram: string;
+};
+
+const props = defineProps<{
+  token?: string;
+  requestId?: string;
+  prefill?: ContactPrefill | null;
+  problem?: string;
+}>();
+
+/* Контакты пришли из заявки по ссылке из письма — второй раз не спрашиваем. */
+const known = computed(() => Boolean(props.prefill));
+const knownLine = computed(() => {
+  const p = props.prefill;
+  if (!p) return "";
+  return [p.lastName, p.name, p.phone, p.email].filter(Boolean).join(" · ");
+});
+
+/* Номера вопросов: без блока контактов они сдвигаются на пять. */
+function num(n: number): number {
+  return known.value ? n - 5 : n;
+}
 
 function queryParam(name: string): string {
   const fromCtx = (ctx as any)?.req?.query?.[name];
@@ -654,14 +711,15 @@ function queryParam(name: string): string {
 }
 
 /* Тариф приходит с сайта в ?tariff=; без него человек выбирает в конце. */
-const tariff = ref<TariffId | "">(toTariffId(queryParam("tariff")));
+const selectedTariff = toTariffId(queryParam("tariff"));
+const tariff = ref<TariffId | "">(selectedTariff === "expert" ? "" : selectedTariff);
 const payMethod = ref<PayMethod | "">("");
 const payUrl = ref("");
 
 /* Остаток билетов с сервера; пока не загрузился — ничего не блокируем. */
 const tickets = ref<Record<string, { left: number | null; text: string }>>({});
 function soldOut(id: string): boolean {
-  return tickets.value[id]?.left === 0;
+  return id === "expert" || tickets.value[id]?.left === 0;
 }
 onMounted(async () => {
   try {
@@ -741,11 +799,11 @@ const balanceSectors = RAW_BALANCE.map((s) => ({
 const shareSectors = RAW_SHARE.map((s) => ({ ...s, color: juicy(s.color) }));
 
 const form = reactive({
-  lastName: "",
-  name: "",
-  phone: "",
-  email: "",
-  telegram: "",
+  lastName: props.prefill?.lastName ?? "",
+  name: props.prefill?.name ?? "",
+  phone: props.prefill?.phone ?? "",
+  email: props.prefill?.email ?? "",
+  telegram: props.prefill?.telegram ?? "",
   birthDate: "",
   age18: false,
   consentData: false,
@@ -796,15 +854,17 @@ function validate(): boolean {
   clearErrors();
 
   if (step.value === 1) {
-    if (!form.lastName) errors.lastName = "Укажите фамилию.";
-    if (!form.name) errors.name = "Укажите имя.";
-    if (!form.phone)
-      errors.phone = "Укажите телефон — по нему мы свяжемся перед игрой.";
-    else if (!/^\+?[\d\s()-]{7,}$/.test(form.phone))
-      errors.phone = "Проверьте номер: цифры, можно с + и пробелами.";
-    if (!form.email) errors.email = "Укажите email — на него придут письма.";
-    else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email))
-      errors.email = "Проверьте адрес: похоже, в нём опечатка.";
+    if (!known.value) {
+      if (!form.lastName) errors.lastName = "Укажите фамилию.";
+      if (!form.name) errors.name = "Укажите имя.";
+      if (!form.phone)
+        errors.phone = "Укажите телефон — по нему мы свяжемся перед игрой.";
+      else if (!/^\+?[\d\s()-]{7,}$/.test(form.phone))
+        errors.phone = "Проверьте номер: цифры, можно с + и пробелами.";
+      if (!form.email) errors.email = "Укажите email — на него придут письма.";
+      else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email))
+        errors.email = "Проверьте адрес: похоже, в нём опечатка.";
+    }
     if (!form.birthDate)
       errors.birthDate =
         "Укажите дату рождения — без неё не посчитать уникальный код.";
@@ -835,7 +895,7 @@ function validate(): boolean {
 
   if (step.value === 4) {
     if (!shareFilled()) errors.share = "Оцените все секторы шкалы вклада.";
-    if (!tariff.value) errors.tariff = "Выберите тариф участия.";
+    if (!tariff.value || soldOut(tariff.value)) errors.tariff = "Выберите тариф участия.";
     if (!payMethod.value) errors.payMethod = "Выберите способ оплаты.";
   }
 
@@ -870,6 +930,7 @@ async function submit() {
 
   try {
     const result = await anketaSubmit.run(ctx, {
+      rulesAccepted: accepted.value,
       token: queryParam("token") || props.token || "",
       lastName: form.lastName,
       name: form.name,

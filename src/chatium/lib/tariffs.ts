@@ -56,7 +56,7 @@ export function payMethodLabel(id: unknown): string {
 export const TICKET_LIMITS: Record<TariffId, number | null> = {
   start: 30,
   pro: 3,
-  expert: null,
+  expert: 0,
 };
 
 /** Остаток билетов; null — без ограничения. Никогда не меньше нуля. */

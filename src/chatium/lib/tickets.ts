@@ -16,7 +16,7 @@ export async function ticketsState(ctx: any): Promise<TicketsState> {
   const state = {} as TicketsState;
   for (const t of TARIFFS) {
     const left = ticketsLeft(t.id, await countPaid(ctx, t.id));
-    state[t.id] = { left, text: ticketsText(left) };
+    state[t.id] = { left, text: t.id === "expert" && left === 0 ? "Билетов уже нет" : ticketsText(left) };
   }
   return state;
 }
