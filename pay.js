@@ -1,18 +1,31 @@
-/* Пакеты в разделе «Оплата участия» (#pay).
-   Тестовая игра: кнопка «Оплатить» виртуальная, деньги не списываются, данные карт не собираются.
-   Цены, подписи и состав карточек меняются только в PAY_CONFIG. Адрес CRM — в site-config.js. */
+/* Тарифы в разделе «Оплата участия» (#pay).
+   Тестовая игра: запись виртуальная, деньги не списываются, данные карт не собираются.
+   На карточках — оформление и рублёвые цены как на живом сайте.
+   В CRM уходят пакеты $30 / $100 / $1000. Адрес CRM — в site-config.js. */
 var PAY_CONFIG = {
   tariffs: [
-    { id: 'usd1', tickets: 'Билетов уже нет', name: '$1', price: '$1', tier: '$1', closed: true },
-    { id: 'usd30', tickets: 'Тестовая игра', name: '$30', price: '$30', tier: '$30' },
-    { id: 'usd100', tickets: 'Тестовая игра', name: '$100', price: '$100', tier: '$100' },
-    { id: 'usd1000', tickets: 'Билетов уже нет', name: '$1000', price: '$1000', tier: '$1000', closed: true }
+    { id: 'start', tickets: 'Осталось 30 билетов', name: 'Новичок', price: '3 000 ₽', tier: '$30' },
+    { id: 'pro', tickets: 'Осталось 3 билета', name: 'Продвинутый', price: '10 000 ₽', tier: '$100' },
+    { id: 'expert', tickets: 'Билетов уже нет', closed: true, name: 'Эксперт', price: '100 000 ₽', tier: '$1000' }
   ],
   features: [
-    'Участие в тестовой игре «От идеи до денег»',
-    'Работа в команде из четырёх ролей',
-    'Виртуальная оплата: деньги не списываются',
-    'Данные банковских карт не собираются'
+    ['Участие в игре «От идеи до денег»', [1, 1, 1]],
+    ['Работа в команде', [1, 1, 1]],
+    ['Участие в обсуждении и принятии решений', [1, 1, 1]],
+    ['Возможность проявить себя и показать свои способности', [1, 1, 1]],
+    ['Возможность получить задание для дальнейшей работы', [1, 1, 1]],
+    ['Возможность представить свою идею', [0, 1, 1]],
+    ['Возможность собрать команду для реализации идеи', [0, 1, 1]],
+    ['Выявление своих слабых мест', [0, 1, 1]],
+    ['Новые инсайты', [0, 1, 1]],
+    ['Новые идеи и решения', [0, 1, 1]],
+    ['Новые возможности', [0, 1, 1]],
+    ['Возможность привлечь клиентов', [0, 1, 1]],
+    ['Личное сопровождение эксперта', [0, 0, 1]],
+    ['Выявление слабых мест проекта и команды', [0, 0, 1]],
+    ['Подбор недостающих специалистов', [0, 0, 1]],
+    ['Сопровождение до полного формирования команды', [0, 0, 1]],
+    ['1 000 игровых монет для голосования', [1, 1, 1]]
   ]
 };
 
@@ -27,38 +40,49 @@ var PAY_CONFIG = {
     return n;
   }
 
-  PAY_CONFIG.tariffs.forEach(function (t) {
-    var card = el('article', 'tariff tariff--' + t.id + (t.closed ? ' tariff--soldout' : ' tariff--featured'));
+  PAY_CONFIG.tariffs.forEach(function (t, ti) {
+    var card = el('article', 'tariff tariff--' + t.id);
     card.setAttribute('aria-labelledby', 'tariff-' + t.id);
     var head = el('h3', 'tariff__name', t.name); head.id = 'tariff-' + t.id;
     var tk = el('span', 'tariff__tickets', t.tickets);
     head.appendChild(tk);
     var price = el('p', 'tariff__price');
     price.appendChild(el('span', 'tariff__sum', t.price));
-    price.appendChild(el('span', 'tariff__per', 'виртуально, без списания'));
+    price.appendChild(el('span', 'tariff__per', 'за участие'));
     var list = el('ul', 'tariff__list');
-    PAY_CONFIG.features.forEach(function (text) {
-      var li = el('li', 'is-on');
-      var ic = el('span', 'tariff__ic'); ic.setAttribute('aria-hidden', 'true');
-      li.appendChild(ic);
-      li.appendChild(el('span', 'tariff__txt', text));
-      li.appendChild(el('span', 'visually-hidden', ' — входит'));
+    PAY_CONFIG.features.forEach(function (f) {
+      var on = !!f[1][ti];
+      var li = el('li', on ? 'is-on' : 'is-off');
+      if (on) {
+        var ic = el('span', 'tariff__ic'); ic.setAttribute('aria-hidden', 'true');
+        li.appendChild(ic);
+      }
+      li.appendChild(el('span', 'tariff__txt', f[0]));
+      li.appendChild(el('span', 'visually-hidden', on ? ' — входит' : ' — не входит'));
       list.appendChild(li);
     });
-    var btn = el('button', 'tariff__btn' + (t.closed ? ' tariff__btn--off' : ''), 'Оплатить');
-    btn.type = 'button';
+    var btn, note;
     if (t.closed) {
+      card.classList.add('tariff--soldout');
+      card.setAttribute('aria-disabled', 'true');
+      btn = el('button', 'tariff__btn tariff__btn--off', 'Записаться на игру');
+      btn.type = 'button';
       btn.disabled = true;
       btn.setAttribute('aria-disabled', 'true');
-      btn.setAttribute('aria-label', 'Пакет ' + t.price + ' закрыт, билетов уже нет');
+      btn.setAttribute('aria-label', 'Тариф «' + t.name + '» закрыт, билетов уже нет');
+      note = 'Выберите другой тариф';
+      card.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); });
     } else {
+      btn = el('button', 'tariff__btn', 'Записаться на игру');
+      btn.type = 'button';
       btn.setAttribute('aria-haspopup', 'dialog');
-      btn.setAttribute('aria-label', 'Оплатить пакет ' + t.price + ' виртуально, деньги не списываются');
+      btn.setAttribute('aria-label', 'Записаться на игру, тариф «' + t.name + '», ' + t.price);
       btn.addEventListener('click', function () { openLead(btn, t); });
+      note = 'Запись виртуальная';
     }
     var foot = el('div', 'tariff__foot');
     foot.appendChild(btn);
-    foot.appendChild(el('p', 'tariff__soon', t.closed ? 'Выберите другой тариф' : 'Оплата виртуальная'));
+    foot.appendChild(el('p', 'tariff__soon', note));
     card.appendChild(head); card.appendChild(price); card.appendChild(list); card.appendChild(foot);
     box.appendChild(card);
   });
@@ -106,6 +130,9 @@ var PAY_CONFIG = {
   function telegramHref() { return cfg().telegramUrl || 'https://t.me/keysgenius'; }
   if (tgLink) tgLink.href = telegramHref();
 
+  function packageLabel(t) {
+    return t.tier + ' (' + t.price + ', ' + t.name.toUpperCase() + ')';
+  }
   function focusables() {
     return Array.prototype.filter.call(
       modal.querySelectorAll('a[href],button,input,textarea,select'),
@@ -144,7 +171,7 @@ var PAY_CONFIG = {
     if (!t || t.closed) return;
     lastFocus = from;
     current = t;
-    tierEl.textContent = t.tier;
+    tierEl.textContent = packageLabel(t);
     resetForm();
     showView('form');
     modal.hidden = false;
@@ -187,7 +214,7 @@ var PAY_CONFIG = {
 
   form.addEventListener('submit', function (e) {
     e.preventDefault();
-    if (sending || !current) return;
+    if (sending || !current || current.closed) return;
     var name = document.getElementById('payLeadName').value.trim();
     var contact = document.getElementById('payLeadContact').value.trim();
     var email = document.getElementById('payLeadEmail').value.trim();
@@ -254,7 +281,7 @@ var PAY_CONFIG = {
         var data = res.data || {};
         if (res.okHttp && data.ok === true && typeof data.client_code === 'string' && /^CL-[A-Z0-9]+$/i.test(data.client_code)) {
           codeEl.textContent = data.client_code;
-          okTier.textContent = current.tier;
+          okTier.textContent = packageLabel(current);
           var codeNote = document.getElementById('payLeadCodeNote');
           if (codeNote) codeNote.textContent = data.client_code;
           copyBtn.textContent = 'Скопировать код';

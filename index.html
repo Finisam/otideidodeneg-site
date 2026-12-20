@@ -18,7 +18,7 @@
 <link rel="preload" href="fonts/pt-sans-400-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="styles.css">
 <link rel="stylesheet" href="extra.css?v=20261211-lightning">
-<link rel="stylesheet" href="pay.css?v=20261220-closed14">
+<link rel="stylesheet" href="pay.css?v=20261220-ribbon4">
 <script>
   document.documentElement.classList.add('js');
   /* Если script.js не загрузится, контент всё равно появится. */
@@ -27,7 +27,7 @@
 <script src="site-config.js?v=20261220-testfunnel" defer></script>
 <script src="script.js" defer></script>
 <script src="extra.js?v=20261211-rain2" defer></script>
-<script src="pay.js?v=20261220-closed13" defer></script>
+<script src="pay.js?v=20261220-ribbon3" defer></script>
 <link rel="stylesheet" href="certificate.css"></head>
 <body>
 <a class="skip" href="#main">Перейти к содержанию</a>
@@ -210,7 +210,7 @@
       <details><summary>Как попасть в игру?</summary><p>Через анкету. Начать можно в разделе «Участвовать».</p></details>
       <details><summary>Как определяется роль?</summary><p>По авторской игровой методике. Это часть игры, а не научная оценка личности. Сайт роль не определяет.</p></details>
       <details><summary>Монеты настоящие?</summary><p>Нет. Это игровые голоса, настоящих денег в них нет.</p></details>
-      <details><summary>Сколько стоит участие и когда ближайшая игра?</summary><p>Сейчас проходят 3–5 бесплатных тестовых игр. Для записи открыты пакеты $30 и $100 в разделе <a href="#pay">«Оплата участия»</a>. Пакеты $1 и $1000 закрыты. Кнопка «Оплатить» виртуальная: деньги не списываются, данные банковских карт не собираются. Дату игры сообщим лично.</p></details>
+      <details><summary>Сколько стоит участие и когда ближайшая игра?</summary><p>Сейчас проходят 3–5 бесплатных тестовых игр. Тарифы «Новичок» и «Продвинутый» открыты в разделе <a href="#pay">«Оплата участия»</a>. «Эксперт» и благотворительный билет закрыты. Запись виртуальная: деньги не списываются, данные банковских карт не собираются. Дату игры сообщим лично.</p></details>
     </div>
   </section>
 
@@ -222,7 +222,7 @@
         <div class="paperzone joinnote__in">
           <div>
             <h2>Участвовать</h2>
-            <p id="joinText">Сейчас проходят 3–5 бесплатных тестовых игр. Для записи открыты пакеты $30 и $100 в разделе <a href="#pay">«Оплата участия»</a>. Подтвердите участие: оплата виртуальная, деньги не списываются. Анкету на 8–10 минут можно заполнить отдельно. Дату игры сообщим лично.</p>
+            <p id="joinText">Сейчас проходят 3–5 бесплатных тестовых игр. Открытые тарифы — в разделе <a href="#pay">«Оплата участия»</a>. Нажмите «Записаться на игру»: запись виртуальная, деньги не списываются. Анкету на 8–10 минут можно заполнить отдельно. Дату игры сообщим лично.</p>
             <p class="note-small"><a href="opros/index.html" target="_blank" rel="noopener">Посмотреть анкету без отправки</a></p>
             <p class="note-small" id="joinAlt">Есть вопрос? <a href="https://t.me/keysgenius" target="_blank" rel="noopener noreferrer">Напишите в Telegram</a></p>
           </div>
@@ -237,12 +237,71 @@
     <div class="wrap">
       <div class="reveal">
         <h2>Оплата участия</h2>
-        <p>Сейчас проходят <strong>3–5 бесплатных тестовых игр</strong>. Для записи открыты пакеты $30 и $100. Пакеты $1 и $1000 закрыты: билетов уже нет. Кнопка «Оплатить» виртуальная: деньги не списываются, данные банковских карт не собираются.</p>
-        <p class="pay__notice"><strong>Тестовая игра.</strong> Оплата виртуальная. После выбора открытого пакета $30 или $100 откроется короткая заявка: имя, контакт и согласие на связь с организатором.</p>
+        <p>Сейчас проходят <strong>3–5 бесплатных тестовых игр</strong>. Выберите тариф «Новичок» или «Продвинутый» и нажмите «Записаться на игру». Запись виртуальная: деньги не списываются, данные банковских карт не собираются.</p>
+        <p class="pay__notice"><strong>Тестовая игра.</strong> После выбора открытого тарифа откроется короткая заявка: имя, контакт и согласие на связь с организатором.</p>
       </div>
-      <!-- Пакеты строятся из PAY_CONFIG в pay.js. Цены и состав меняются только там. -->
+      <!-- Тарифы строятся из PAY_CONFIG в pay.js. Цены и состав меняются только там. -->
       <div class="tariffs" id="payTariffs" hidden></div>
-      <p class="pay__fallback" id="payFallback">Открытые тестовые пакеты: $30 и $100. Пакеты $1 и $1000 закрыты. Оплата виртуальная, деньги не списываются.</p>
+      <figure class="charity" id="charityTicket" aria-label="Благотворительный билет. Билетов нет">
+        <svg viewBox="0 0 1200 260" role="img" aria-hidden="true" focusable="false">
+          <defs>
+            <linearGradient id="ribBody" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#1d4d39"/>
+              <stop offset=".42" stop-color="#163d2d"/>
+              <stop offset="1" stop-color="#102f23"/>
+            </linearGradient>
+            <linearGradient id="ribFold" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#0d261c"/>
+              <stop offset="1" stop-color="#081910"/>
+            </linearGradient>
+            <linearGradient id="ribGold" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0" stop-color="#b68d2c"/>
+              <stop offset=".5" stop-color="#e8c96b"/>
+              <stop offset="1" stop-color="#b68d2c"/>
+            </linearGradient>
+            <path id="ribTitleArc" d="M268 126 C450 172 750 172 932 126"/>
+            <filter id="ribShadow" x="-8%" y="-18%" width="116%" height="150%">
+              <feDropShadow dx="0" dy="9" stdDeviation="7" flood-color="#0a1c14" flood-opacity=".38"/>
+            </filter>
+          </defs>
+          <g filter="url(#ribShadow)">
+            <!-- Задние складки 3D -->
+            <path d="M214 96 L286 108 C278 148 274 176 282 206 L206 196 C198 160 202 126 214 96 Z" fill="url(#ribFold)"/>
+            <path d="M986 96 L914 108 C922 148 926 176 918 206 L994 196 C1002 160 998 126 986 96 Z" fill="url(#ribFold)"/>
+            <path d="M214 96 L248 102 L240 198 L206 196 Z" fill="#0a1f16" opacity=".55"/>
+            <path d="M986 96 L952 102 L960 198 L994 196 Z" fill="#0a1f16" opacity=".55"/>
+            <!-- Левый ласточкин хвост, загнутый вверх и наружу -->
+            <path d="M36 54 C86 34 138 48 214 96 L206 128 L248 146 L198 176 L228 228 C150 214 92 230 34 208 L86 146 L48 128 Z" fill="#143628" stroke="#d4af37" stroke-width="2.4"/>
+            <path d="M58 78 C104 58 150 70 198 100" fill="none" stroke="#e8c96b" stroke-width="1.3"/>
+            <path d="M62 188 C108 204 154 196 206 176" fill="none" stroke="#b68d2c" stroke-width="1.2"/>
+            <!-- Правый ласточкин хвост -->
+            <path d="M1164 54 C1114 34 1062 48 986 96 L994 128 L952 146 L1002 176 L972 228 C1050 214 1108 230 1166 208 L1114 146 L1152 128 Z" fill="#143628" stroke="#d4af37" stroke-width="2.4"/>
+            <path d="M1142 78 C1096 58 1050 70 1002 100" fill="none" stroke="#e8c96b" stroke-width="1.3"/>
+            <path d="M1138 188 C1092 204 1046 196 994 176" fill="none" stroke="#b68d2c" stroke-width="1.2"/>
+            <!-- Передняя лента: плавная дуга вниз -->
+            <path d="M214 88 C390 88 454 136 600 146 C746 136 810 88 986 88 L986 178 C810 178 746 222 600 232 C454 222 390 178 214 178 Z" fill="url(#ribBody)" stroke="url(#ribGold)" stroke-width="3.2"/>
+            <path d="M232 104 C400 104 462 146 600 156 C738 146 800 104 968 104" fill="none" stroke="#e8c96b" stroke-width="1.7"/>
+            <path d="M232 164 C400 164 462 204 600 214 C738 204 800 164 968 164" fill="none" stroke="#d4af37" stroke-width="1.7"/>
+            <!-- Вензеля и гильош -->
+            <g fill="none" stroke="#e8c96b" stroke-width="1.45" opacity=".92">
+              <path d="M250 124 C276 104 304 110 316 130 C292 126 274 140 266 156"/>
+              <path d="M950 124 C924 104 896 110 884 130 C908 126 926 140 934 156"/>
+              <path d="M538 90 C566 72 634 72 662 90"/>
+              <path d="M552 220 C578 234 622 234 648 220"/>
+              <path d="M92 112 C112 96 136 102 146 120 C128 116 114 128 108 142"/>
+              <path d="M1108 112 C1088 96 1064 102 1054 120 C1072 116 1086 128 1092 142"/>
+              <path d="M300 168 C318 180 338 180 354 168"/>
+              <path d="M846 168 C864 180 884 180 900 168"/>
+            </g>
+            <text class="charity__title" font-size="32">
+              <textPath href="#ribTitleArc" startOffset="50%" text-anchor="middle">БЛАГОТВОРИТЕЛЬНЫЙ БИЛЕТ</textPath>
+            </text>
+            <rect x="508" y="176" width="184" height="28" rx="14" fill="#0d261c" stroke="#cbb56a" stroke-width="1.2"/>
+            <text class="charity__status" x="600" y="195" text-anchor="middle" font-size="15">БИЛЕТОВ НЕТ</text>
+          </g>
+        </svg>
+      </figure>
+      <p class="pay__fallback" id="payFallback">Тарифы: «Новичок» — 3 000 ₽, «Продвинутый» — 10 000 ₽, «Эксперт» — 100 000 ₽. Запись виртуальная, деньги не списываются.</p>
       <div>
         <p class="note-small">Вопрос по участию? <a href="https://t.me/keysgenius" target="_blank" rel="noopener noreferrer">Напишите в Telegram</a></p>
       </div>
@@ -253,7 +312,7 @@
         <div id="payLeadFormView">
           <h3 id="payLeadTitle">Запись на тестовую игру</h3>
           <p class="paylead__lead" id="payLeadText">Тестовая игра — оплата виртуальная, деньги не списываются.</p>
-          <p>Выбран пакет: <b class="paylead__tier" id="payLeadTier">$1</b></p>
+          <p>Выбран пакет: <b class="paylead__tier" id="payLeadTier">$30 (3 000 ₽, НОВИЧОК)</b></p>
           <form class="paylead__form" id="payLeadForm" novalidate>
             <label>Имя (как к вам обращаться)
               <input id="payLeadName" name="name" type="text" autocomplete="name" maxlength="80" required>
@@ -278,7 +337,7 @@
               <span>Согласен(на) на обработку и передачу моих контактов организатору игры для связи</span>
             </label>
             <p class="paylead__error" id="payLeadFormError" hidden></p>
-            <button class="paylead__submit" id="payLeadSubmit" type="submit" disabled>Подтвердить участие (виртуально $1)</button>
+            <button class="paylead__submit" id="payLeadSubmit" type="submit" disabled>Подтвердить участие (виртуально $30)</button>
           </form>
         </div>
         <div id="payLeadOk" hidden>
@@ -288,7 +347,7 @@
             <b id="payLeadCode">CL-XXXX</b>
             <button type="button" class="paylead__copy" id="payLeadCopy">Скопировать код</button>
           </div>
-          <p>Пакет: <b id="payLeadOkTier">$1</b>. Виртуальная тестовая оплата — деньги не списываются.</p>
+          <p>Пакет: <b id="payLeadOkTier">$30 (3 000 ₽, НОВИЧОК)</b>. Виртуальная тестовая оплата — деньги не списываются.</p>
           <p>Контакты отправлены напрямую организатору. В системе ведётся только обезличенный код <b id="payLeadCodeNote">CL-XXXX</b>.</p>
           <div class="paylead__actions">
             <button type="button" class="paylead__retry paylead__close-ok" id="payLeadDone">Закрыть</button>

@@ -1,4 +1,4 @@
-// Предпросмотр тестовой воронки больше не читает счётчик билетов Chatium.
+// Предпросмотр тестовой воронки: три тарифа живого сайта, без счётчика Chatium.
 // Запуск: node tests/bilety.cjs [папка сайта]
 const { chromium } = require('playwright-core');
 const http = require('http'), fs = require('fs'), path = require('path'), assert = require('assert');
@@ -17,12 +17,12 @@ const srv = http.createServer((q, r) => {
     const p = await b.newPage({ viewport: { width: 1280, height: 900 } });
     await p.goto('http://localhost:' + srv.address().port + '/');
     await p.locator('#pay .tariff').first().waitFor({ timeout: 10000 });
-    assert.deepEqual(await p.locator('#pay .tariff__sum').allTextContents(), ['$1', '$30', '$100', '$1000']);
-    assert.equal(await p.locator('#pay button.tariff__btn').count(), 4);
-    assert.equal(await p.locator('#pay .tariff--usd1 .tariff__tickets').textContent(), 'Билетов уже нет');
-    assert.equal(await p.locator('#pay .tariff--usd30 .tariff__tickets').textContent(), 'Тестовая игра');
-    assert.equal(await p.locator('#pay .tariff--usd1 .tariff__btn').isDisabled(), true);
-    assert.equal(await p.locator('#pay .tariff--usd1000 .tariff__btn').isDisabled(), true);
+    assert.equal(await p.locator('#pay .tariff').count(), 3);
+    assert.deepEqual(await p.locator('#pay .tariff__sum').allTextContents(), ['3 000 ₽', '10 000 ₽', '100 000 ₽']);
+    assert.equal(await p.locator('#pay .tariff--start .tariff__tickets').textContent(), 'Осталось 30 билетов');
+    assert.equal(await p.locator('#pay .tariff--pro .tariff__tickets').textContent(), 'Осталось 3 билета');
+    assert.equal(await p.locator('#pay .tariff--expert .tariff__tickets').textContent(), 'Билетов уже нет');
+    assert.equal(await p.locator('#pay .tariff--expert .tariff__btn').isDisabled(), true);
     console.log('test packages OK', path.basename(root));
   } finally { await b.close(); srv.close(); }
 })().catch((e) => { console.error(e); process.exitCode = 1; });

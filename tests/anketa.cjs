@@ -2,8 +2,8 @@ const {chromium}=require('playwright-core');
 (async()=>{let b=await chromium.launch({channel:'msedge'});try{for(let width of [320,375,1280]){let p=await b.newPage({viewport:{width,height:870},deviceScaleFactor:1,reducedMotion:'reduce'});p.setDefaultTimeout(10000);p.on('pageerror',e=>console.log(e.message));await p.route('https://**',r=>r.request().url().startsWith(process.env.TEST_SITE||'file:')?r.continue():r.abort());await p.goto(process.env.TEST_SITE||require('url').pathToFileURL(process.cwd()+'/index.html').href);let joinHref=await p.locator('#joinCoin').getAttribute('href');console.log(joinHref);
 /* Анкета по-прежнему открывается с монеты «Участвовать». Кнопки пакетов открывают виртуальную заявку. */
 const A='https://wtpflp.chatium.ru/ot-idei-do-deneg/anketa';require('assert').equal(joinHref,A);
-require('assert').equal(await p.locator('#pay button.tariff__btn').count(),4);
-require('assert').deepEqual(await p.locator('#pay .tariff__sum').allTextContents(),['$1','$30','$100','$1000']);
+require('assert').equal(await p.locator('#pay button.tariff__btn').count(),3);
+require('assert').deepEqual(await p.locator('#pay .tariff__sum').allTextContents(),['3 000 ₽','10 000 ₽','100 000 ₽']);
 /* Анкету проверяем в локальном демо: без тарифа (как с монеты) и с тарифом start (как с первой кнопки). */
 await p.goto(new URL(width<=375?'opros/index.html':'opros/index.html?tariff=start',p.url()).href);
 const l=s=>p.locator(s),next=()=>l('.an-primary').click(),check=async i=>{console.log(width,i,await p.evaluate(()=>[document.documentElement.scrollWidth,document.querySelector('h1,h2')?.innerText]));await p.screenshot({path:__dirname+'/'+width+'-form'+i+'.jpg'})};

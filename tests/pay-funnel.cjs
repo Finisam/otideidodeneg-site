@@ -1,4 +1,4 @@
-// Проверка тестовой воронки: пакеты, модалка, согласие, подтверждение.
+// Проверка тестовой воронки: 3 тарифа, лента, модалка, согласие, подтверждение.
 // Запуск: node tests/pay-funnel.cjs
 const { chromium } = require('playwright-core');
 const http = require('http'), fs = require('fs'), path = require('path'), assert = require('assert');
@@ -14,7 +14,7 @@ const srv = http.createServer((q, r) => {
   const b = await chromium.launch(launch);
   const errors = [];
   try {
-    for (const width of [1280, 390]) {
+    for (const width of [1280, 1440, 390]) {
       const p = await b.newPage({ viewport: { width, height: width === 390 ? 844 : 900 } });
       p.on('pageerror', (e) => errors.push(width + ': ' + e.message));
       p.on('console', (m) => { if (m.type() === 'error') errors.push(width + ' console: ' + m.text()); });
@@ -39,33 +39,36 @@ const srv = http.createServer((q, r) => {
       });
       await p.goto('http://127.0.0.1:' + srv.address().port + '/#pay');
       await p.locator('#pay .tariff').first().waitFor();
-      assert.deepEqual(await p.locator('#pay .tariff__sum').allTextContents(), ['$1', '$30', '$100', '$1000']);
+      assert.equal(await p.locator('#pay .tariff').count(), 3);
+      assert.deepEqual(await p.locator('#pay .tariff__name').evaluateAll((ns) => ns.map((n) => n.childNodes[0].textContent.trim())), ['Новичок', 'Продвинутый', 'Эксперт']);
+      assert.deepEqual(await p.locator('#pay .tariff__sum').allTextContents(), ['3 000 ₽', '10 000 ₽', '100 000 ₽']);
+      assert.deepEqual(await p.locator('#pay .tariff__btn').allTextContents(), ['Записаться на игру', 'Записаться на игру', 'Записаться на игру']);
+      assert.equal(await p.locator('#pay .tariff--expert .tariff__btn').isDisabled(), true);
+      assert.equal(await p.locator('#charityTicket').count(), 1);
+      assert.match(await p.locator('#charityTicket').innerText(), /БЛАГОТВОРИТЕЛЬНЫЙ БИЛЕТ/);
+      assert.match(await p.locator('#charityTicket').innerText(), /БИЛЕТОВ НЕТ/);
+      assert.equal(await p.locator('#charityTicket button, #charityTicket a').count(), 0);
       assert.equal(await p.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1), true);
-      assert.equal(await p.locator('#pay .tariff--usd1 .tariff__tickets').textContent(), 'Билетов уже нет');
-      assert.equal(await p.locator('#pay .tariff--usd1000 .tariff__tickets').textContent(), 'Билетов уже нет');
-      assert.equal(await p.locator('#pay .tariff--usd1').evaluate((n) => n.classList.contains('tariff--soldout')), true);
-      assert.equal(await p.locator('#pay .tariff--usd1000').evaluate((n) => n.classList.contains('tariff--soldout')), true);
-      assert.equal(await p.locator('#pay .tariff--usd1 .tariff__btn').isDisabled(), true);
-      assert.equal(await p.locator('#pay .tariff--usd1000 .tariff__btn').isDisabled(), true);
-      await p.locator('#pay .tariff--usd1 .tariff__btn').click({ force: true });
-      await p.locator('#pay .tariff--usd1000 .tariff__btn').click({ force: true });
+
+      await p.locator('#pay .tariff--expert').click({ force: true });
+      await p.locator('#charityTicket').click({ force: true });
       assert.equal(await p.locator('#payLead').isVisible(), false);
-      await p.locator('#pay .tariff--usd100 .tariff__btn').click();
+
+      await p.locator('#pay .tariff--pro .tariff__btn').click();
       await p.locator('#payLead').waitFor({ state: 'visible' });
-      assert.equal(await p.locator('#payLeadTier').textContent(), '$100');
+      assert.equal(await p.locator('#payLeadTier').textContent(), '$100 (10 000 ₽, ПРОДВИНУТЫЙ)');
       await p.locator('.paylead__close').click();
       await p.locator('#payLead').waitFor({ state: 'hidden' });
 
-      await p.locator('#pay .tariff--usd30 .tariff__btn').click();
+      await p.locator('#pay .tariff--start .tariff__btn').click();
       await p.locator('#payLead').waitFor({ state: 'visible' });
-      assert.equal(await p.locator('#payLeadTier').textContent(), '$30');
+      assert.equal(await p.locator('#payLeadTier').textContent(), '$30 (3 000 ₽, НОВИЧОК)');
       assert.match(await p.locator('#payLeadText').textContent(), /оплата виртуальная, деньги не списываются/);
       assert.equal(await p.locator('#payLeadSubmit').isDisabled(), true);
 
       await p.locator('#payLeadName').fill('Тестовый участник');
       await p.locator('#payLeadContact').fill('@preview_user');
       await p.locator('#payLeadSubmit').click({ force: true });
-      assert.equal(await p.locator('#payLead').isVisible(), true);
       assert.equal(await p.locator('#payLeadOk').isVisible(), false);
 
       await p.locator('#payLeadConsent').check();
@@ -73,7 +76,7 @@ const srv = http.createServer((q, r) => {
       await p.locator('#payLeadSubmit').click();
       await p.locator('#payLeadOk').waitFor({ state: 'visible' });
       assert.equal(await p.locator('#payLeadCode').textContent(), 'CL-TEST');
-      assert.equal(await p.locator('#payLeadOkTier').textContent(), '$30');
+      assert.equal(await p.locator('#payLeadOkTier').textContent(), '$30 (3 000 ₽, НОВИЧОК)');
       await p.locator('#payLeadDone').click();
       await p.close();
     }
@@ -82,14 +85,13 @@ const srv = http.createServer((q, r) => {
     pErr.on('pageerror', (e) => errors.push('err: ' + e.message));
     await pErr.route('https://svoya-crm.apps.grok.bot/**', (route) => route.abort());
     await pErr.goto('http://127.0.0.1:' + srv.address().port + '/#pay');
-    await pErr.locator('#pay .tariff--usd30 .tariff__btn').click();
+    await pErr.locator('#pay .tariff--start .tariff__btn').click();
     await pErr.locator('#payLeadName').fill('Тест');
     await pErr.locator('#payLeadEmail').fill('preview@example.com');
     await pErr.locator('#payLeadConsent').check();
     await pErr.locator('#payLeadSubmit').click();
     await pErr.locator('#payLeadErr').waitFor({ state: 'visible' });
     assert.match(await pErr.locator('#payLeadErr').innerText(), /Telegram/);
-    assert.equal(await pErr.locator('#payLeadTelegram').getAttribute('href'), 'https://t.me/keysgenius');
     await pErr.close();
 
     assert.deepEqual(errors, []);

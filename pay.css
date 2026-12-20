@@ -129,7 +129,7 @@
 /* Подвал с золотой печатью */
 #pay .tariff__foot{position:relative;padding:16px 18px 30px}
 #pay .tariff__foot::after{
-  content:"$";position:absolute;right:16px;top:8px;width:44px;height:44px;border-radius:50%;
+  content:"₽";position:absolute;right:16px;top:8px;width:44px;height:44px;border-radius:50%;
   display:flex;align-items:center;justify-content:center;font:700 20px/1 var(--serif);color:#6B4A0F;
   background:radial-gradient(circle at 35% 30%,#FFF4C8 0,#E9C556 35%,#B98A24 70%,#896019 100%);
   box-shadow:0 0 0 3px #D4AF37,0 0 0 4px #896019,0 3px 8px rgba(0,0,0,.3);transform:rotate(-12deg)
@@ -222,85 +222,42 @@
  #pay .tariff--pro{margin-inline:-12px;--head:176px}
 }
 /* Тариф без билетов: кнопка выключена */
+#pay .tariff__btn{min-width:0;max-width:100%;padding-inline:18px;white-space:nowrap}
 #pay .tariff__btn--off{cursor:default;filter:grayscale(1);opacity:.6;pointer-events:none}
-#pay .tariff--soldout .tariff__tickets{filter:grayscale(1)}
-
-/* Тестовые пакеты $1 / $30 / $100 / $1000 */
+#pay .tariff--soldout{pointer-events:none}
+#pay .tariff--soldout .tariff__tickets{
+  filter:none;color:#3a4048;border-color:#8b9198;
+  background:linear-gradient(115deg,#c3c7cc,#f1f2f4 48%,#b4b9c0);
+  box-shadow:inset 0 0 0 2px #f7f8f9,0 3px 6px #2b313836
+}
+#pay .note-small,#pay .note-small a{color:var(--green-text)}
 #pay .pay__notice{
   margin:18px 0 0;padding:16px 18px;border:1px solid rgba(23,60,43,.22);border-radius:10px;
   background:rgba(255,253,244,.72);color:var(--ink);line-height:1.45
 }
 #pay .pay__notice strong{color:var(--green-dark)}
-#pay .note-small,#pay .note-small a{color:var(--green-text)}
-#pay .wrap{max-width:1280px}
-#pay .tariffs{
-  grid-template-columns:minmax(0,.78fr) minmax(0,1.22fr) minmax(0,1.22fr) minmax(0,.78fr);
-  gap:18px;margin-top:48px;margin-bottom:40px;align-items:center
+
+/* Благотворительный билет: геральдическая лента под рядом тарифов */
+#pay .charity{
+  display:block;width:min(100%,980px);margin:8px auto 12px;pointer-events:none;user-select:none
 }
-#pay .tariffs::before{top:var(--head);height:var(--band)}
-#pay .tariff,#pay .tariff--pro{
-  margin:0;outline:none;z-index:1;--head:112px;--band:96px
-}
-#pay .tariff--pro{box-shadow:inset 0 0 0 3px #F1E8C8,inset 0 0 0 4px #42654C,0 8px 24px rgba(23,60,43,.22)}
-#pay .tariff__name,#pay .tariff--pro .tariff__name{font-size:clamp(20px,2vw,26px)}
-#pay .tariff__sum,#pay .tariff--pro .tariff__sum{font-size:clamp(28px,2.6vw,38px)}
-#pay .tariff__tickets,#pay .tariff--pro .tariff__tickets{
-  font-size:clamp(14px,1.3vw,17px);padding:6px 10px;white-space:normal;text-align:center
-}
-#pay .tariff__list,#pay .tariff--pro .tariff__list{font-size:14px}
-#pay .tariff__btn,#pay .tariff--pro .tariff__btn{font-size:16px;padding:12px 18px;min-width:0;width:100%;max-width:180px}
-#pay .tariff__foot,#pay .tariff--pro .tariff__foot{padding:16px 18px 58px}
-#pay .tariff__soon{padding-right:8px}
-#pay .tariff__foot::after{top:auto;bottom:10px;right:12px}
-#pay .tariff__list li{min-height:0}
-#pay .tariff--soldout{opacity:.9}
-#pay .tariff--soldout .tariff__sum{filter:grayscale(.35);opacity:.82}
-#pay .tariff--soldout:hover,#pay .tariff--soldout:focus-within{transform:none}
-#pay .tariff--featured{
-  z-index:2;--head:150px;--band:132px;
-  outline:3px double #99701e;outline-offset:4px;
-  box-shadow:inset 0 0 0 4px #cfaa51,0 16px 36px #583e1538
-}
-#pay .tariff--featured .tariff__name{font-size:clamp(26px,2.6vw,34px)}
-#pay .tariff--featured .tariff__sum{font-size:clamp(42px,4vw,58px)}
-#pay .tariff--featured .tariff__tickets{
-  font-size:clamp(16px,1.6vw,20px);padding:8px 14px;
-  background:linear-gradient(115deg,#ed9f0b,#ffdd54 48%,#ed9f0b)
-}
-#pay .tariff--featured .tariff__list{font-size:16px}
-#pay .tariff--featured .tariff__btn{font-size:18px;padding-block:15px;max-width:210px}
-#pay .tariff--featured .tariff__price{background:linear-gradient(100deg,#123526 0,#2F6A4A 45%,#123526 100%)}
-@media (min-width:861px){
-  #pay .tariffs{
-    grid-template-columns:minmax(0,.78fr) minmax(0,1.22fr) minmax(0,1.22fr) minmax(0,.78fr);
-    gap:16px;margin-top:72px;margin-bottom:56px
-  }
-  #pay .tariff--pro{margin-block:0;--head:118px;--band:104px}
-  #pay .tariff--featured{margin-block:-28px}
-  #pay .tariff--soldout{margin-block:18px}
-}
-@media (max-width:1100px){
-  #pay .tariffs{grid-template-columns:repeat(2,minmax(0,1fr));gap:36px 22px;max-width:760px;margin-left:auto;margin-right:auto}
-  #pay .tariffs::before{display:none}
-  #pay .tariff,#pay .tariff--pro{background:#F1E8C8;margin:0}
-  #pay .tariff__price{background:linear-gradient(100deg,#173C2B 0,#2B5B42 45%,#173C2B 100%)}
-  #pay .tariff--featured{margin-block:0}
-  #pay .tariff--soldout{margin-block:0}
+#pay .charity svg{display:block;width:100%;height:auto;overflow:visible}
+#pay .charity__title{
+  font-family:var(--serif);font-weight:700;fill:#F7E4A3;letter-spacing:.08em
 }
 @media (max-width:640px){
-  #pay .tariffs{grid-template-columns:minmax(0,1fr);gap:48px;max-width:520px}
-  #pay .tariff--soldout{margin-inline:22px}
-  #pay .tariff--soldout .tariff__sum{font-size:28px}
-  #pay .tariff--featured{margin-inline:-4px;--head:164px;--band:136px}
-  #pay .tariff--featured .tariff__sum{font-size:48px}
-  #pay .tariff--featured .tariff__name{font-size:30px}
+  #pay .charity__title{font-size:28px;letter-spacing:.04em}
+  #pay .charity__status{font-size:13px}
+}
+#pay .charity__status{
+  font-family:var(--sans);font-weight:700;fill:#d7c48a;letter-spacing:.18em
+}
+@media (max-width:860px){
+  #pay .charity{width:min(100%,560px);margin-top:4px}
+  #pay .tariff__btn{font-size:16px;padding-inline:16px}
 }
 @media (max-width:400px){
-  #pay .tariff__foot::after{top:auto;bottom:18px;right:8px}
-  #pay .tariff__foot,#pay .tariff--pro .tariff__foot{padding-right:50px}
-  #pay .tariff--soldout{margin-inline:18px}
-  #pay .tariff--featured{margin-inline:0}
-  #pay .tariff--featured .tariff__sum{font-size:44px}
+  #pay .tariff__btn{font-size:15px;padding:12px 14px}
 }
 
 /* Модальное окно заявки на тестовую игру */
