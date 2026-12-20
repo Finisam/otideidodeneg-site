@@ -1,0 +1,32 @@
+name: Deploy otideidodeneg.com
+on:
+  push:
+    branches: [claude/old-site]
+permissions: {}
+concurrency:
+  group: production-otidei
+  cancel-in-progress: false
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    environment: production-otidei
+    steps:
+      - name: Activate verified branch revision
+        env:
+          SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          HOST_KEY: ${{ vars.DEPLOY_KNOWN_HOSTS }}
+          HOST: ${{ vars.DEPLOY_HOST }}
+          USER_NAME: ${{ vars.DEPLOY_USER }}
+        run: |
+          set -euo pipefail
+          umask 077
+          d=$(mktemp -d)
+          trap 'rm -f "$d/key" "$d/known_hosts"; rmdir "$d"' EXIT
+          printf '%s\n' "$SSH_KEY" | tr -d '\r' > "$d/key"
+          unset SSH_KEY
+          printf '%s\n' "$HOST_KEY" > "$d/known_hosts"
+          ssh -T -o BatchMode=yes -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes \
+            -o UserKnownHostsFile="$d/known_hosts" -o ConnectTimeout=20 \
+            -i "$d/key" "$USER_NAME@$HOST" "$GITHUB_SHA"
+          test "$(curl --max-time 20 -sS -o /dev/null -w '%{http_code}' https://otideidodeneg.com/)" = 200
