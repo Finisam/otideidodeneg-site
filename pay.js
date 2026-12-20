@@ -405,6 +405,11 @@ var PAY_CONFIG = {
         comment: comment
       }
     };
+    if (window.siteAttribution && typeof window.siteAttribution.attachToLead === 'function') {
+      window.siteAttribution.attachToLead(payload);
+    } else {
+      payload.source_site = cfg().sourceSite || 'otideidodeneg.com';
+    }
 
     sending = true;
     setSubmitState();
