@@ -267,9 +267,10 @@
 }
 #pay .charity-coin__side--back{transform:rotateY(180deg) translateZ(12px)}
 #pay .charity-coin .edge{position:absolute;inset:0;border-radius:50%;background:repeating-conic-gradient(#7E5A14 0 2.5deg,#D8B95F 2.5deg 5deg)}
-#pay .coin--charity{--d:100%;--fs:clamp(24px,3.6vw,44px);width:100%;height:100%;cursor:pointer}
+#pay .coin--charity{--d:100%;--fs:clamp(48px,7.2vw,88px);width:100%;height:100%;cursor:pointer}
 #pay .coin--charity .coin__label{
-  font-family:var(--serif);font-weight:700;color:#173C2B;letter-spacing:.02em;
+  font-family:var(--serif);font-weight:700;font-size:var(--fs);line-height:1;
+  color:#173C2B;letter-spacing:.02em;
   text-shadow:0 1px 0 rgba(255,244,200,.7)
 }
 #pay .charity-coin:focus-visible{outline:3px solid var(--green-dark);outline-offset:4px}
