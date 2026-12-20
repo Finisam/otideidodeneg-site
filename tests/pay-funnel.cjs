@@ -45,13 +45,14 @@ const srv = http.createServer((q, r) => {
       assert.deepEqual(await p.locator('#pay .tariff__btn').allTextContents(), ['Записаться на игру', 'Записаться на игру', 'Записаться на игру']);
       assert.equal(await p.locator('#pay .tariff--expert .tariff__btn').isDisabled(), true);
       assert.equal(await p.locator('#charityTicket').count(), 1);
-      assert.match(await p.locator('#charityTicket').innerText(), /БЛАГОТВОРИТЕЛЬНЫЙ БИЛЕТ/);
-      assert.match(await p.locator('#charityTicket').innerText(), /БИЛЕТОВ НЕТ/);
-      assert.equal(await p.locator('#charityTicket button, #charityTicket a').count(), 0);
+      assert.equal(await p.locator('#charityTicket .charity__badge').textContent(), 'Билетов нет');
+      assert.equal(await p.locator('#charityCoin').getAttribute('aria-label'), 'Покрутить монету 1$');
       assert.equal(await p.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1), true);
 
       await p.locator('#pay .tariff--expert').click({ force: true });
-      await p.locator('#charityTicket').click({ force: true });
+      await p.locator('#charityTicket .charity__art').click({ force: true });
+      await p.locator('#charityCoin').click({ force: true });
+      assert.equal(await p.locator('#charityCoin').evaluate((n) => n.classList.contains('is-spin')), true);
       assert.equal(await p.locator('#payLead').isVisible(), false);
 
       await p.locator('#pay .tariff--pro .tariff__btn').click();

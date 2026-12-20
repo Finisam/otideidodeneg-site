@@ -104,6 +104,32 @@ var PAY_CONFIG = {
   alignRows();
   var fb = document.getElementById('payFallback'); if (fb) fb.hidden = true;
 
+  (function () {
+    var coin = document.getElementById('charityCoin');
+    var body = document.getElementById('charityCoin3d');
+    if (!coin || !body) return;
+    for (var i = -12; i <= 12; i++) {
+      var edge = document.createElement('i');
+      edge.className = 'edge';
+      edge.style.transform = 'translateZ(' + i + 'px)';
+      body.insertBefore(edge, body.firstChild);
+    }
+    var spinning = false;
+    coin.addEventListener('click', function (e) {
+      e.preventDefault();
+      e.stopPropagation();
+      if (spinning) return;
+      spinning = true;
+      coin.classList.remove('is-spin');
+      void coin.offsetWidth;
+      coin.classList.add('is-spin');
+      window.setTimeout(function () {
+        coin.classList.remove('is-spin');
+        spinning = false;
+      }, 1200);
+    });
+  })();
+
   var modal = document.getElementById('payLead');
   if (!modal) return;
   document.body.appendChild(modal);
