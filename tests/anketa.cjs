@@ -1,14 +1,18 @@
 const {chromium}=require('playwright-core');
-(async()=>{let b=await chromium.launch({channel:'msedge'});try{for(let width of [320,375,1280]){let p=await b.newPage({viewport:{width,height:870},deviceScaleFactor:1,reducedMotion:'reduce'});p.setDefaultTimeout(10000);p.on('pageerror',e=>console.log(e.message));await p.route('https://**',r=>r.request().url().startsWith(process.env.TEST_SITE||'file:')?r.continue():r.abort());await p.goto(process.env.TEST_SITE||require('url').pathToFileURL(process.cwd()+'/index.html').href);let joinHref=await p.locator('#joinCoin').getAttribute('href');console.log(joinHref);
-/* Анкета по-прежнему открывается с монеты «Участвовать». Кнопки пакетов открывают виртуальную заявку. */
-const A='https://wtpflp.chatium.ru/ot-idei-do-deneg/anketa';require('assert').equal(joinHref,A);
+(async()=>{let b=await chromium.launch(process.env.CHROME_PATH?{executablePath:process.env.CHROME_PATH,args:['--no-sandbox']}:{channel:'msedge'});try{for(let width of [320,375,1280]){let p=await b.newPage({viewport:{width,height:870},deviceScaleFactor:1,reducedMotion:'reduce'});p.setDefaultTimeout(10000);p.on('pageerror',e=>console.log(e.message));await p.route('https://**',r=>r.request().url().startsWith(process.env.TEST_SITE||'file:')?r.continue():r.abort());await p.goto(process.env.TEST_SITE||require('url').pathToFileURL(process.cwd()+'/index.html').href);let joinHref=await p.locator('#joinCoin').getAttribute('href');console.log(joinHref);
+/* Анкета «Начинающий» открывается с монеты «Участвовать». Открытые тарифы ведут в Chatium. */
+const A='https://wtpflp.chatium.ru/ot-idei-do-deneg/anketa?tariff=start';require('assert').equal(joinHref,A);
 require('assert').equal(await p.locator('#join .roomreq').count(),1);
 require('assert').equal(await p.locator('#pay .roomreq').count(),1);
 require('assert').equal(await p.locator('#join .roomreq__title').innerText(),'ВАЖНО — ОБЯЗАТЕЛЬНОЕ УСЛОВИЕ ВХОДА В КОМНАТУ');
 require('assert').equal(await p.evaluate(()=>{const box=document.querySelector('#join .roomreq');const form=document.querySelector('#join .joinnote');return !!(box&&form&&(box.compareDocumentPosition(form)&Node.DOCUMENT_POSITION_FOLLOWING))}),true);
 require('assert').equal(await p.evaluate(()=>document.documentElement.scrollWidth),width);
-require('assert').equal(await p.locator('#pay button.tariff__btn').count(),3);
-require('assert').deepEqual(await p.locator('#pay .tariff__sum').allTextContents(),['3 000 ₽','10 000 ₽','100 000 ₽']);
+require('assert').equal(await p.locator('#tariffs .tariff').count(),4);
+require('assert').deepEqual(await p.locator('#tariffs .tariff__sum').allTextContents(),['$1','$30','от $100','$1 000']);
+require('assert').equal(await p.locator('#tariffs .tariff--start .tariff__btn').getAttribute('href'),A);
+require('assert').equal(await p.locator('#tariffs .tariff--pro .tariff__btn').getAttribute('href'),'https://wtpflp.chatium.ru/ot-idei-do-deneg/anketa-pro');
+require('assert').equal(await p.locator('#tariffs .tariff--charity .tariff__btn').isDisabled(),true);
+require('assert').equal(await p.locator('#tariffs .tariff--corp .tariff__btn').isDisabled(),true);
 /* Анкету проверяем в локальном демо: без тарифа (как с монеты) и с тарифом start (как с первой кнопки). */
 await p.goto(new URL(width<=375?'opros/index.html':'opros/index.html?tariff=start',p.url()).href);
 const l=s=>p.locator(s),next=()=>l('.an-primary').click(),check=async i=>{console.log(width,i,await p.evaluate(()=>[document.documentElement.scrollWidth,document.querySelector('h1,h2')?.innerText]));await p.screenshot({path:__dirname+'/'+width+'-form'+i+'.jpg'})};

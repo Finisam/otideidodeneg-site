@@ -1,4 +1,4 @@
-// Предпросмотр тестовой воронки: три тарифа живого сайта, без счётчика Chatium.
+// Предпросмотр тестовой воронки: четыре тарифа, без счётчика Chatium.
 // Запуск: node tests/bilety.cjs [папка сайта]
 const { chromium } = require('playwright-core');
 const http = require('http'), fs = require('fs'), path = require('path'), assert = require('assert');
@@ -11,19 +11,21 @@ const srv = http.createServer((q, r) => {
 (async () => {
   const launch = process.env.CHROME_PATH
     ? { executablePath: process.env.CHROME_PATH, args: ['--no-sandbox'] }
-    : { channel: 'msedge' };
+    : { executablePath: '/usr/bin/google-chrome', args: ['--no-sandbox'] };
   const b = await chromium.launch(launch);
   try {
     const p = await b.newPage({ viewport: { width: 1280, height: 900 } });
     await p.route('https://svoya-crm.apps.grok.bot/**', (route) => route.abort());
     await p.goto('http://localhost:' + srv.address().port + '/');
-    await p.locator('#pay .tariff').first().waitFor({ timeout: 10000 });
-    assert.equal(await p.locator('#pay .tariff').count(), 3);
-    assert.deepEqual(await p.locator('#pay .tariff__sum').allTextContents(), ['3 000 ₽', '10 000 ₽', '100 000 ₽']);
-    assert.equal(await p.locator('#pay .tariff--start .tariff__tickets').textContent(), 'Осталось 30 билетов');
-    assert.equal(await p.locator('#pay .tariff--pro .tariff__tickets').textContent(), 'Осталось 3 билета');
-    assert.equal(await p.locator('#pay .tariff--expert .tariff__tickets').textContent(), 'Билетов уже нет');
-    assert.equal(await p.locator('#pay .tariff--expert .tariff__btn').isDisabled(), true);
+    await p.locator('#tariffs .tariff').first().waitFor({ timeout: 10000 });
+    assert.equal(await p.locator('#tariffs .tariff').count(), 4);
+    assert.deepEqual(await p.locator('#tariffs .tariff__sum').allTextContents(), ['$1', '$30', 'от $100', '$1 000']);
+    assert.equal(await p.locator('#tariffs .tariff--start .tariff__tickets').textContent(), 'Осталось 30 билетов');
+    assert.equal(await p.locator('#tariffs .tariff--pro .tariff__tickets').textContent(), 'Осталось 2 билета');
+    assert.equal(await p.locator('#tariffs .tariff--charity .tariff__btn').isDisabled(), true);
+    assert.equal(await p.locator('#tariffs .tariff--corp .tariff__btn').isDisabled(), true);
+    assert.equal(await p.locator('#tariffs .tariff--start .tariff__btn').getAttribute('href'), 'https://wtpflp.chatium.ru/ot-idei-do-deneg/anketa?tariff=start');
+    assert.equal(await p.locator('#tariffs .tariff--pro .tariff__btn').getAttribute('href'), 'https://wtpflp.chatium.ru/ot-idei-do-deneg/anketa-pro');
     console.log('test packages OK', path.basename(root));
   } finally { await b.close(); srv.close(); }
 })().catch((e) => { console.error(e); process.exitCode = 1; });

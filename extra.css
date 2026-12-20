@@ -111,7 +111,7 @@
 .roomreq__list{margin:0;padding:0 0 0 1.2em;display:grid;gap:10px}
 .roomreq__list li{font-size:clamp(16px,2.6vw,19px);line-height:1.45;color:#182B21}
 .roomreq__list li strong{color:#173C2B}
-#pay .roomreq{margin:0 0 28px;box-shadow:0 14px 32px rgba(23,60,43,.16),0 0 0 1px rgba(110,34,28,.18)}
+#pay .roomreq{margin:0 auto 28px;box-shadow:0 14px 32px rgba(23,60,43,.16),0 0 0 1px rgba(110,34,28,.18)}
 @media (max-width:640px){
   .roomreq{padding:9px;margin-bottom:24px;background-size:auto,160px}
   .roomreq__in{padding:16px 14px 14px;box-shadow:inset 0 0 0 2px #6e221c,inset 0 0 0 4px rgba(212,175,55,.7)}

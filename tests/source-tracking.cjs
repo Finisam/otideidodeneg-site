@@ -25,13 +25,6 @@ function ticketsBody() {
   });
 }
 
-async function fillAndSubmit(p) {
-  await p.locator('#payLeadName').fill('Тестовый участник');
-  await p.locator('#payLeadContact').fill('@preview_user');
-  await p.locator('#payLeadConsent').check();
-  await p.locator('#payLeadSubmit').click();
-}
-
 function readAttr(p) {
   return p.evaluate(() => {
     try { return JSON.parse(sessionStorage.getItem('ot-idei-attr') || 'null'); }
@@ -112,20 +105,8 @@ function readAttr(p) {
       assert.equal(visits.length, 1, width + ': later UTM visit in the same session must not ping again');
       assert.deepEqual(await readAttr(p), firstAttr);
 
-      await p.locator('#pay .tariff--start .tariff__btn').click();
-      await fillAndSubmit(p);
-      await p.locator('#payLeadOk').waitFor({ state: 'visible' });
-      assert.equal(leads.length, 1);
-      assert.equal(leads[0].source_site, 'ot-idei-do-deneg.com');
-      assert.equal(leads[0].utm_source, 'youtube');
-      assert.equal(leads[0].utm_medium, 'social');
-      assert.equal(leads[0].utm_campaign, 'igra');
-      assert.equal(leads[0].referrer, REFERRER);
-      assert.equal(leads[0].game_id, 'default');
-      assert.equal(leads[0].tariff, 'novichok');
-      assert.equal(leads[0].package_tier, '$30');
-      assert.equal(leads[0].consent, true);
-      assert.equal(leads[0].payment_mode, 'virtual_test');
+      assert.equal(await p.locator('#pay .tariff--start .tariff__btn').getAttribute('href'), 'https://wtpflp.chatium.ru/ot-idei-do-deneg/anketa?tariff=start');
+      assert.equal(leads.length, 0);
       assert.equal(await p.locator('#pay .tariff--start .tariff__tickets').textContent(), 'Осталось 30 билетов');
       await p.close();
 
@@ -163,8 +144,8 @@ function readAttr(p) {
         await q.locator('#pay .tariff--start .tariff__tickets').waitFor();
         await q.waitForFunction(() => document.querySelector('#pay .tariff--start .tariff__tickets').textContent === 'Остался 21 билет');
         assert.equal(await q.locator('#pay .tariff--pro .tariff__tickets').textContent(), 'Осталось 2 билета');
-        await q.locator('#charityCoin').click({ force: true });
-        assert.equal(await q.locator('#charityCoin').evaluate((n) => n.classList.contains('is-spin')), true);
+        assert.equal(await q.locator('#pay .tariff--charity .tariff__btn').isDisabled(), true);
+        assert.equal(await q.locator('#pay .tariff--pro .tariff__btn').getAttribute('href'), 'https://wtpflp.chatium.ru/ot-idei-do-deneg/anketa-pro');
         await q.close();
       }
 
