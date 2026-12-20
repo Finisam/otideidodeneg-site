@@ -1534,3 +1534,31 @@ legend.an-label {
   .charter-agree input[type=checkbox] {margin:0}
   .charter li:before {flex-basis:19px}
 }
+
+.charter-roomreq{
+  text-align:left;margin:4px 1% 22px;padding:16px 14px 14px;
+  border:3px double #8b1e16;background:#fff6df;
+  box-shadow:inset 0 0 0 1px #c4a35a;overflow-wrap:anywhere
+}
+.charter .charter-roomreq__title{
+  margin:0 0 10px;font:700 clamp(16px,4.8cqw,24px)/1.22 CharterTT,Georgia,serif;
+  color:#85271d;letter-spacing:.02em;text-align:center
+}
+.charter .charter-roomreq__lead{
+  margin:0 0 12px;width:auto;max-width:none;
+  font-size:clamp(17px,4.2cqw,22px);font-weight:700;color:#173c2b;text-align:center
+}
+.charter-roomreq__list{margin:0;padding:0 0 0 1.15em;display:grid;gap:8px;list-style:disc}
+.charter .charter-roomreq li,
+.charter .charter-roomreq li:first-child{
+  display:list-item;gap:0;padding:0;border:0;counter-increment:none;
+  font-weight:400;align-items:unset
+}
+.charter .charter-roomreq li:before{content:none;flex:none;display:none}
+.charter-roomreq__list li{
+  font-size:clamp(16px,3.8cqw,19px);line-height:1.4;text-wrap:pretty
+}
+.charter-roomreq__list li strong{color:#173c2b;font-weight:700}
+@media(max-width:420px){
+  .charter-roomreq{margin:2px 0 18px;padding:14px 10px 12px}
+}

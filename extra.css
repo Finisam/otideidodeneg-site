@@ -82,3 +82,34 @@
   background: linear-gradient(135deg, #fff5b3 0%, #f0c84f 37%, #9a5811 78%, #eebd3d 100%);
   clip-path: polygon(70% 0%, 6% 57%, 43% 57%, 28% 100%, 95% 40%, 57% 40%);
 }
+
+/* Обязательное условие входа: камера и микрофон. Плашка стоит над записью и над оплатой. */
+.roomreq{
+  max-width:980px;margin:0 auto 36px;padding:24px 26px 22px;
+  border:3px double #8b1e16;border-radius:8px;background:#fff8e8;color:#182B21;
+  box-shadow:0 12px 32px rgba(0,0,0,.28),inset 0 0 0 1px rgba(212,175,55,.55);
+  text-align:left;overflow-wrap:anywhere
+}
+.roomreq__title,
+.section:not(.section--paper) .roomreq h2,
+.section--paper .roomreq h2{
+  margin:0 0 12px;font:700 clamp(18px,4.2vw,30px)/1.22 var(--serif);
+  color:#85271d;letter-spacing:.015em;background:none;
+  -webkit-text-fill-color:#85271d;animation:none
+}
+.roomreq__lead{
+  margin:0 0 14px;font:700 clamp(18px,3.4vw,24px)/1.35 var(--sans);color:#173C2B
+}
+.roomreq__list{margin:0;padding:0 0 0 1.2em;display:grid;gap:10px}
+.roomreq__list li{font-size:clamp(16px,2.6vw,19px);line-height:1.45;color:#182B21}
+.roomreq__list li strong{color:#173C2B}
+#pay .roomreq{margin:0 0 28px;box-shadow:0 8px 22px rgba(23,60,43,.12),inset 0 0 0 1px rgba(212,175,55,.45)}
+@media (max-width:640px){
+  .roomreq{padding:16px 14px 14px;margin-bottom:24px}
+  .roomreq__list{padding-left:1.05em;gap:9px}
+}
+@media (prefers-reduced-motion:reduce){
+  .roomreq__title,.section:not(.section--paper) .roomreq h2{
+    background:none;-webkit-text-fill-color:#85271d;animation:none
+  }
+}
