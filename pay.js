@@ -3,10 +3,10 @@
    Цены, подписи и состав карточек меняются только в PAY_CONFIG. Адрес CRM — в site-config.js. */
 var PAY_CONFIG = {
   tariffs: [
-    { id: 'usd1', tickets: 'Тестовая игра', name: '$1', price: '$1', tier: '$1' },
+    { id: 'usd1', tickets: 'Билетов уже нет', name: '$1', price: '$1', tier: '$1', closed: true },
     { id: 'usd30', tickets: 'Тестовая игра', name: '$30', price: '$30', tier: '$30' },
     { id: 'usd100', tickets: 'Тестовая игра', name: '$100', price: '$100', tier: '$100' },
-    { id: 'usd1000', tickets: 'Тестовая игра', name: '$1000', price: '$1000', tier: '$1000' }
+    { id: 'usd1000', tickets: 'Билетов уже нет', name: '$1000', price: '$1000', tier: '$1000', closed: true }
   ],
   features: [
     'Участие в тестовой игре «От идеи до денег»',
@@ -28,7 +28,7 @@ var PAY_CONFIG = {
   }
 
   PAY_CONFIG.tariffs.forEach(function (t) {
-    var card = el('article', 'tariff tariff--' + t.id);
+    var card = el('article', 'tariff tariff--' + t.id + (t.closed ? ' tariff--soldout' : ' tariff--featured'));
     card.setAttribute('aria-labelledby', 'tariff-' + t.id);
     var head = el('h3', 'tariff__name', t.name); head.id = 'tariff-' + t.id;
     var tk = el('span', 'tariff__tickets', t.tickets);
@@ -45,14 +45,20 @@ var PAY_CONFIG = {
       li.appendChild(el('span', 'visually-hidden', ' — входит'));
       list.appendChild(li);
     });
-    var btn = el('button', 'tariff__btn', 'Оплатить');
+    var btn = el('button', 'tariff__btn' + (t.closed ? ' tariff__btn--off' : ''), 'Оплатить');
     btn.type = 'button';
-    btn.setAttribute('aria-haspopup', 'dialog');
-    btn.setAttribute('aria-label', 'Оплатить пакет ' + t.price + ' виртуально, деньги не списываются');
-    btn.addEventListener('click', function () { openLead(btn, t); });
+    if (t.closed) {
+      btn.disabled = true;
+      btn.setAttribute('aria-disabled', 'true');
+      btn.setAttribute('aria-label', 'Пакет ' + t.price + ' закрыт, билетов уже нет');
+    } else {
+      btn.setAttribute('aria-haspopup', 'dialog');
+      btn.setAttribute('aria-label', 'Оплатить пакет ' + t.price + ' виртуально, деньги не списываются');
+      btn.addEventListener('click', function () { openLead(btn, t); });
+    }
     var foot = el('div', 'tariff__foot');
     foot.appendChild(btn);
-    foot.appendChild(el('p', 'tariff__soon', 'Оплата виртуальная'));
+    foot.appendChild(el('p', 'tariff__soon', t.closed ? 'Выберите другой тариф' : 'Оплата виртуальная'));
     card.appendChild(head); card.appendChild(price); card.appendChild(list); card.appendChild(foot);
     box.appendChild(card);
   });
@@ -135,6 +141,7 @@ var PAY_CONFIG = {
     setSubmitState();
   }
   function openLead(from, t) {
+    if (!t || t.closed) return;
     lastFocus = from;
     current = t;
     tierEl.textContent = t.tier;

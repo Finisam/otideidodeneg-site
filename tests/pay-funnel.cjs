@@ -26,7 +26,7 @@ const srv = http.createServer((q, r) => {
           assert.equal(body.game_stream, 'Тестовая игра');
           assert.equal(body.consent, true);
           assert.equal(body.website, '');
-          assert.ok(['$1', '$30', '$100', '$1000'].includes(body.package_tier));
+          assert.ok(['$30', '$100'].includes(body.package_tier));
           await route.fulfill({
             status: 200,
             contentType: 'application/json',
@@ -41,6 +41,20 @@ const srv = http.createServer((q, r) => {
       await p.locator('#pay .tariff').first().waitFor();
       assert.deepEqual(await p.locator('#pay .tariff__sum').allTextContents(), ['$1', '$30', '$100', '$1000']);
       assert.equal(await p.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1), true);
+      assert.equal(await p.locator('#pay .tariff--usd1 .tariff__tickets').textContent(), 'Билетов уже нет');
+      assert.equal(await p.locator('#pay .tariff--usd1000 .tariff__tickets').textContent(), 'Билетов уже нет');
+      assert.equal(await p.locator('#pay .tariff--usd1').evaluate((n) => n.classList.contains('tariff--soldout')), true);
+      assert.equal(await p.locator('#pay .tariff--usd1000').evaluate((n) => n.classList.contains('tariff--soldout')), true);
+      assert.equal(await p.locator('#pay .tariff--usd1 .tariff__btn').isDisabled(), true);
+      assert.equal(await p.locator('#pay .tariff--usd1000 .tariff__btn').isDisabled(), true);
+      await p.locator('#pay .tariff--usd1 .tariff__btn').click({ force: true });
+      await p.locator('#pay .tariff--usd1000 .tariff__btn').click({ force: true });
+      assert.equal(await p.locator('#payLead').isVisible(), false);
+      await p.locator('#pay .tariff--usd100 .tariff__btn').click();
+      await p.locator('#payLead').waitFor({ state: 'visible' });
+      assert.equal(await p.locator('#payLeadTier').textContent(), '$100');
+      await p.locator('.paylead__close').click();
+      await p.locator('#payLead').waitFor({ state: 'hidden' });
 
       await p.locator('#pay .tariff--usd30 .tariff__btn').click();
       await p.locator('#payLead').waitFor({ state: 'visible' });
@@ -68,7 +82,7 @@ const srv = http.createServer((q, r) => {
     pErr.on('pageerror', (e) => errors.push('err: ' + e.message));
     await pErr.route('https://svoya-crm.apps.grok.bot/**', (route) => route.abort());
     await pErr.goto('http://127.0.0.1:' + srv.address().port + '/#pay');
-    await pErr.locator('#pay .tariff--usd1 .tariff__btn').click();
+    await pErr.locator('#pay .tariff--usd30 .tariff__btn').click();
     await pErr.locator('#payLeadName').fill('Тест');
     await pErr.locator('#payLeadEmail').fill('preview@example.com');
     await pErr.locator('#payLeadConsent').check();

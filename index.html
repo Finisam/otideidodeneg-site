@@ -18,7 +18,7 @@
 <link rel="preload" href="fonts/pt-sans-400-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="styles.css">
 <link rel="stylesheet" href="extra.css?v=20261211-lightning">
-<link rel="stylesheet" href="pay.css?v=20261220-testfunnel">
+<link rel="stylesheet" href="pay.css?v=20261220-closed14">
 <script>
   document.documentElement.classList.add('js');
   /* Если script.js не загрузится, контент всё равно появится. */
@@ -27,7 +27,7 @@
 <script src="site-config.js?v=20261220-testfunnel" defer></script>
 <script src="script.js" defer></script>
 <script src="extra.js?v=20261211-rain2" defer></script>
-<script src="pay.js?v=20261220-testfunnel" defer></script>
+<script src="pay.js?v=20261220-closed13" defer></script>
 <link rel="stylesheet" href="certificate.css"></head>
 <body>
 <a class="skip" href="#main">Перейти к содержанию</a>
@@ -210,7 +210,7 @@
       <details><summary>Как попасть в игру?</summary><p>Через анкету. Начать можно в разделе «Участвовать».</p></details>
       <details><summary>Как определяется роль?</summary><p>По авторской игровой методике. Это часть игры, а не научная оценка личности. Сайт роль не определяет.</p></details>
       <details><summary>Монеты настоящие?</summary><p>Нет. Это игровые голоса, настоящих денег в них нет.</p></details>
-      <details><summary>Сколько стоит участие и когда ближайшая игра?</summary><p>Сейчас проходят 3–5 бесплатных тестовых игр. Пакеты $1, $30, $100 и $1000 — в разделе <a href="#pay">«Оплата участия»</a>. Кнопка «Оплатить» виртуальная: деньги не списываются, данные банковских карт не собираются. Дату игры сообщим лично.</p></details>
+      <details><summary>Сколько стоит участие и когда ближайшая игра?</summary><p>Сейчас проходят 3–5 бесплатных тестовых игр. Для записи открыты пакеты $30 и $100 в разделе <a href="#pay">«Оплата участия»</a>. Пакеты $1 и $1000 закрыты. Кнопка «Оплатить» виртуальная: деньги не списываются, данные банковских карт не собираются. Дату игры сообщим лично.</p></details>
     </div>
   </section>
 
@@ -222,7 +222,7 @@
         <div class="paperzone joinnote__in">
           <div>
             <h2>Участвовать</h2>
-            <p id="joinText">Сейчас проходят 3–5 бесплатных тестовых игр. Выберите пакет в разделе <a href="#pay">«Оплата участия»</a> и подтвердите участие: оплата виртуальная, деньги не списываются. Анкету на 8–10 минут можно заполнить отдельно. Дату игры сообщим лично.</p>
+            <p id="joinText">Сейчас проходят 3–5 бесплатных тестовых игр. Для записи открыты пакеты $30 и $100 в разделе <a href="#pay">«Оплата участия»</a>. Подтвердите участие: оплата виртуальная, деньги не списываются. Анкету на 8–10 минут можно заполнить отдельно. Дату игры сообщим лично.</p>
             <p class="note-small"><a href="opros/index.html" target="_blank" rel="noopener">Посмотреть анкету без отправки</a></p>
             <p class="note-small" id="joinAlt">Есть вопрос? <a href="https://t.me/keysgenius" target="_blank" rel="noopener noreferrer">Напишите в Telegram</a></p>
           </div>
@@ -237,12 +237,12 @@
     <div class="wrap">
       <div class="reveal">
         <h2>Оплата участия</h2>
-        <p>Сейчас проходят <strong>3–5 бесплатных тестовых игр</strong>. Выберите пакет $1, $30, $100 или $1000 и нажмите «Оплатить». Кнопка виртуальная: деньги не списываются, данные банковских карт не собираются. Вы просто выбираете пакет и проходите путь записи до конца.</p>
-        <p class="pay__notice"><strong>Тестовая игра.</strong> Оплата виртуальная. После выбора пакета откроется короткая заявка: имя, контакт и согласие на связь с организатором.</p>
+        <p>Сейчас проходят <strong>3–5 бесплатных тестовых игр</strong>. Для записи открыты пакеты $30 и $100. Пакеты $1 и $1000 закрыты: билетов уже нет. Кнопка «Оплатить» виртуальная: деньги не списываются, данные банковских карт не собираются.</p>
+        <p class="pay__notice"><strong>Тестовая игра.</strong> Оплата виртуальная. После выбора открытого пакета $30 или $100 откроется короткая заявка: имя, контакт и согласие на связь с организатором.</p>
       </div>
       <!-- Пакеты строятся из PAY_CONFIG в pay.js. Цены и состав меняются только там. -->
       <div class="tariffs" id="payTariffs" hidden></div>
-      <p class="pay__fallback" id="payFallback">Тестовые пакеты: $1, $30, $100 и $1000. Оплата виртуальная, деньги не списываются.</p>
+      <p class="pay__fallback" id="payFallback">Открытые тестовые пакеты: $30 и $100. Пакеты $1 и $1000 закрыты. Оплата виртуальная, деньги не списываются.</p>
       <div>
         <p class="note-small">Вопрос по участию? <a href="https://t.me/keysgenius" target="_blank" rel="noopener noreferrer">Напишите в Telegram</a></p>
       </div>

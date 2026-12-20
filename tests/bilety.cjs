@@ -19,7 +19,10 @@ const srv = http.createServer((q, r) => {
     await p.locator('#pay .tariff').first().waitFor({ timeout: 10000 });
     assert.deepEqual(await p.locator('#pay .tariff__sum').allTextContents(), ['$1', '$30', '$100', '$1000']);
     assert.equal(await p.locator('#pay button.tariff__btn').count(), 4);
-    assert.equal(await p.locator('#pay .tariff__tickets').first().textContent(), 'Тестовая игра');
+    assert.equal(await p.locator('#pay .tariff--usd1 .tariff__tickets').textContent(), 'Билетов уже нет');
+    assert.equal(await p.locator('#pay .tariff--usd30 .tariff__tickets').textContent(), 'Тестовая игра');
+    assert.equal(await p.locator('#pay .tariff--usd1 .tariff__btn').isDisabled(), true);
+    assert.equal(await p.locator('#pay .tariff--usd1000 .tariff__btn').isDisabled(), true);
     console.log('test packages OK', path.basename(root));
   } finally { await b.close(); srv.close(); }
 })().catch((e) => { console.error(e); process.exitCode = 1; });
