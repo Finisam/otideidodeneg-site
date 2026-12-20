@@ -1,13 +1,13 @@
 /* Тарифы в разделе «Оплата участия» (#pay).
-   ЗАГЛУШКА: онлайн-оплата не подключена, деньги не списываются, данные карт не собираются.
-   Чтобы поменять цены, состав или ссылки — правьте только PAY_CONFIG ниже. */
+   Тестовая игра: запись виртуальная, деньги не списываются, данные карт не собираются.
+   На карточках — оформление и рублёвые цены как на живом сайте.
+   В CRM уходят пакеты $30 / $100 / $1000. Адрес CRM — в site-config.js. */
 var PAY_CONFIG = {
   tariffs: [
-    { id: 'start', tickets:'Всего 30 билетов',  name: 'Новичок',  price: '3 000 ₽',    },
-    { id: 'pro', tickets:'Всего 3 билета',    name: 'Продвинутый', price: '10 000 ₽',   },
-    { id: 'expert', tickets:'Билетов уже нет', closed:true, name: 'Эксперт',     price: '100 000 ₽',  }
+    { id: 'start', tickets: 'Осталось 30 билетов', name: 'Новичок', price: '3 000 ₽', tier: '$30' },
+    { id: 'pro', tickets: 'Осталось 3 билета', name: 'Продвинутый', price: '10 000 ₽', tier: '$100' },
+    { id: 'expert', tickets: 'Билетов уже нет', closed: true, name: 'Эксперт', price: '100 000 ₽', tier: '$1000' }
   ],
-  /* Каждая строка: текст и в каких тарифах она входит (порядок как в tariffs). */
   features: [
     ['Участие в игре «От идеи до денег»', [1, 1, 1]],
     ['Работа в команде', [1, 1, 1]],
@@ -40,7 +40,6 @@ var PAY_CONFIG = {
     return n;
   }
 
-  var refs = {};
   PAY_CONFIG.tariffs.forEach(function (t, ti) {
     var card = el('article', 'tariff tariff--' + t.id);
     card.setAttribute('aria-labelledby', 'tariff-' + t.id);
@@ -62,67 +61,33 @@ var PAY_CONFIG = {
       li.appendChild(el('span', 'visually-hidden', on ? ' — входит' : ' — не входит'));
       list.appendChild(li);
     });
-    var btn, note = 'Онлайн-оплата пока недоступна';
-    /* Порядок (решение Alex 14.12.2026): «Оплатить» → анкета → после анкеты ссылка на оплату. */
-    var formUrl = (window.siteConfig || {}).formUrl;
-    var target = (formUrl ? formUrl + (formUrl.indexOf('?') < 0 ? '?' : '&') + 'tariff=' + t.id : '');
+    var btn, note;
     if (t.closed) {
       card.classList.add('tariff--soldout');
-      btn = el('button', 'tariff__btn tariff__btn--off', 'Оплатить');
+      card.setAttribute('aria-disabled', 'true');
+      btn = el('button', 'tariff__btn tariff__btn--off', 'Записаться на игру');
       btn.type = 'button';
       btn.disabled = true;
+      btn.setAttribute('aria-disabled', 'true');
+      btn.setAttribute('aria-label', 'Тариф «' + t.name + '» закрыт, билетов уже нет');
       note = 'Выберите другой тариф';
-    } else if (target) {
-      btn = el('a', 'tariff__btn', 'Оплатить');
-      btn.href = target; btn.target = '_blank'; btn.rel = 'noopener noreferrer';
-      btn.setAttribute('aria-label', 'Оплатить тариф «' + t.name + '», ' + t.price + ' — сначала откроется анкета');
-      note = 'Сначала анкета, затем оплата';
+      card.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); });
     } else {
-      btn = el('button', 'tariff__btn', 'Оплатить');
+      btn = el('button', 'tariff__btn', 'Записаться на игру');
       btn.type = 'button';
       btn.setAttribute('aria-haspopup', 'dialog');
-      btn.setAttribute('aria-label', 'Оплатить тариф «' + t.name + '», ' + t.price);
-      btn.addEventListener('click', function () { openSoon(btn, t); });
+      btn.setAttribute('aria-label', 'Записаться на игру, тариф «' + t.name + '», ' + t.price);
+      btn.addEventListener('click', function () { openLead(btn, t); });
+      note = 'Запись виртуальная';
     }
     var foot = el('div', 'tariff__foot');
     foot.appendChild(btn);
-    var noteEl = el('p', 'tariff__soon', note);
-    foot.appendChild(noteEl);
-    if (!t.closed) refs[t.id] = { card: card, tickets: tk, btn: btn, note: noteEl };
+    foot.appendChild(el('p', 'tariff__soon', note));
     card.appendChild(head); card.appendChild(price); card.appendChild(list); card.appendChild(foot);
     box.appendChild(card);
   });
   box.removeAttribute('hidden');
 
-  /* Остаток билетов из Chatium: падает, когда организатор отмечает заявку «оплачено».
-     Нет связи — остаются подписи из PAY_CONFIG. */
-  var cfg = window.siteConfig || {};
-  var ticketsUrl = cfg.ticketsUrl || (cfg.formUrl ? cfg.formUrl.replace(/\/anketa\/?(\?.*)?$/, '/api/bilety') : '');
-  if (ticketsUrl && window.fetch) {
-    fetch(ticketsUrl, { cache: 'no-store' })
-      .then(function (r) { return r.ok ? r.json() : null; })
-      .then(function (data) {
-        var all = data && data.tickets;
-        if (!all) return;
-        Object.keys(refs).forEach(function (id) {
-          var s = all[id], r = refs[id];
-          if (!s || typeof s.text !== 'string') return;
-          r.tickets.textContent = s.text;
-          if (s.left === 0) {
-            var off = el('span', 'tariff__btn tariff__btn--off', 'Билеты закончились');
-            off.setAttribute('aria-disabled', 'true');
-            r.btn.parentNode.replaceChild(off, r.btn);
-            r.btn = off;
-            r.note.textContent = 'Выберите другой тариф';
-            r.card.classList.add('tariff--soldout');
-          }
-        });
-        alignRows();
-      })
-      .catch(function () {});
-  }
-
-  /* На компьютере выравниваем высоту одинаковых строк во всех карточках */
   function alignRows() {
     var lists = box.querySelectorAll('.tariff__list');
     var rows = PAY_CONFIG.features.length, i, j, h;
@@ -139,41 +104,246 @@ var PAY_CONFIG = {
   alignRows();
   var fb = document.getElementById('payFallback'); if (fb) fb.hidden = true;
 
-  /* Окно «Оплата скоро будет доступна» */
-  var modal = document.getElementById('paySoon');
-  var closeBtn = modal && modal.querySelector('.paysoon__close');
-  var tName = modal && modal.querySelector('#paySoonTariff');
-  var lastFocus = null;
+  (function () {
+    var coin = document.getElementById('charityCoin');
+    var body = document.getElementById('charityCoin3d');
+    if (!coin || !body) return;
+    for (var i = -12; i <= 12; i++) {
+      var edge = document.createElement('i');
+      edge.className = 'edge';
+      edge.style.transform = 'translateZ(' + i + 'px)';
+      body.insertBefore(edge, body.firstChild);
+    }
+    var spinning = false;
+    coin.addEventListener('click', function (e) {
+      e.preventDefault();
+      e.stopPropagation();
+      if (spinning) return;
+      spinning = true;
+      coin.classList.remove('is-spin');
+      void coin.offsetWidth;
+      coin.classList.add('is-spin');
+      window.setTimeout(function () {
+        coin.classList.remove('is-spin');
+        spinning = false;
+      }, 1200);
+    });
+  })();
 
+  var modal = document.getElementById('payLead');
+  if (!modal) return;
+  document.body.appendChild(modal);
+
+  var boxEl = modal.querySelector('.paylead__box');
+  var closeBtn = modal.querySelector('.paylead__close');
+  var formView = document.getElementById('payLeadFormView');
+  var okView = document.getElementById('payLeadOk');
+  var errView = document.getElementById('payLeadErr');
+  var form = document.getElementById('payLeadForm');
+  var tierEl = document.getElementById('payLeadTier');
+  var submitBtn = document.getElementById('payLeadSubmit');
+  var consentEl = document.getElementById('payLeadConsent');
+  var formError = document.getElementById('payLeadFormError');
+  var codeEl = document.getElementById('payLeadCode');
+  var copyBtn = document.getElementById('payLeadCopy');
+  var okTier = document.getElementById('payLeadOkTier');
+  var tgLink = document.getElementById('payLeadTelegram');
+  var lastFocus = null;
+  var current = null;
+  var sending = false;
+
+  function cfg() { return window.siteConfig || {}; }
+  function telegramHref() { return cfg().telegramUrl || 'https://t.me/keysgenius'; }
+  if (tgLink) tgLink.href = telegramHref();
+
+  function packageLabel(t) {
+    return t.tier + ' (' + t.price + ', ' + t.name.toUpperCase() + ')';
+  }
+  function focusables() {
+    return Array.prototype.filter.call(
+      modal.querySelectorAll('a[href],button,input,textarea,select'),
+      function (n) { return !n.disabled && n.tabIndex !== -1 && n.offsetParent !== null && n.type !== 'hidden'; }
+    );
+  }
   function onKey(e) {
-    if (e.key === 'Escape') { e.preventDefault(); closeSoon(); }
-    else if (e.key === 'Tab') { // фокус не уходит из окна
-      var f = modal.querySelectorAll('a[href],button');
+    if (e.key === 'Escape') { e.preventDefault(); closeLead(); }
+    else if (e.key === 'Tab') {
+      var f = focusables();
+      if (!f.length) return;
       var first = f[0], last = f[f.length - 1];
       if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
       else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
     }
   }
-  function openSoon(from, t) {
-    if (!modal) return;
+  function showView(view) {
+    formView.hidden = view !== 'form';
+    okView.hidden = view !== 'ok';
+    errView.hidden = view !== 'err';
+  }
+  function setSubmitState() {
+    submitBtn.disabled = sending || !consentEl.checked;
+    submitBtn.textContent = current
+      ? 'Подтвердить участие (виртуально ' + current.tier + ')'
+      : 'Подтвердить участие';
+  }
+  function resetForm() {
+    form.reset();
+    formError.hidden = true;
+    formError.textContent = '';
+    sending = false;
+    setSubmitState();
+  }
+  function openLead(from, t) {
+    if (!t || t.closed) return;
     lastFocus = from;
-    tName.textContent = '«' + t.name + '» — ' + t.price;
+    current = t;
+    tierEl.textContent = packageLabel(t);
+    resetForm();
+    showView('form');
     modal.hidden = false;
     document.addEventListener('keydown', onKey);
-    closeBtn.focus();
+    var name = document.getElementById('payLeadName');
+    (name || closeBtn).focus();
   }
-  function closeSoon() {
+  function closeLead() {
     if (modal.hidden) return;
     modal.hidden = true;
     document.removeEventListener('keydown', onKey);
+    sending = false;
     if (lastFocus) lastFocus.focus();
   }
-  if (modal) {
-    document.body.appendChild(modal); // поверх шапки и любых слоёв секции
-    closeBtn.addEventListener('click', closeSoon);
-    Array.prototype.forEach.call(modal.querySelectorAll('a'), function (a) {
-      a.addEventListener('click', function () { lastFocus = null; closeSoon(); });
-    });
-    modal.addEventListener('click', function (e) { if (e.target === modal) closeSoon(); });
+
+  function looksLikePhone(v) {
+    var digits = v.replace(/[^\d]/g, '');
+    return digits.length >= 7 && /^[+0-9()\-\s]+$/.test(v);
   }
+  function splitContact(raw) {
+    var v = (raw || '').trim();
+    if (!v) return { telegram: '', phone: '' };
+    if (looksLikePhone(v)) return { telegram: '', phone: v };
+    return { telegram: v, phone: '' };
+  }
+  function validEmail(v) {
+    return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
+  }
+  function showFormError(text) {
+    formError.hidden = false;
+    formError.textContent = text;
+  }
+
+  consentEl.addEventListener('change', setSubmitState);
+  closeBtn.addEventListener('click', closeLead);
+  var doneBtn = document.getElementById('payLeadDone');
+  if (doneBtn) doneBtn.addEventListener('click', closeLead);
+  modal.addEventListener('click', function (e) { if (e.target === modal) closeLead(); });
+  boxEl.addEventListener('click', function (e) { e.stopPropagation(); });
+
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    if (sending || !current || current.closed) return;
+    var name = document.getElementById('payLeadName').value.trim();
+    var contact = document.getElementById('payLeadContact').value.trim();
+    var email = document.getElementById('payLeadEmail').value.trim();
+    var comment = document.getElementById('payLeadComment').value.trim();
+    var website = document.getElementById('payLeadWebsite').value;
+    var split = splitContact(contact);
+
+    if (!consentEl.checked) {
+      showFormError('Чтобы отправить заявку, отметьте согласие на обработку контактов.');
+      consentEl.focus();
+      return;
+    }
+    if (name.length < 2) {
+      showFormError('Напишите, как к вам обращаться.');
+      document.getElementById('payLeadName').focus();
+      return;
+    }
+    if (!contact && !email) {
+      showFormError('Укажите Telegram, телефон или email — нужен хотя бы один способ связи.');
+      document.getElementById('payLeadContact').focus();
+      return;
+    }
+    if (email && !validEmail(email)) {
+      showFormError('Проверьте адрес email.');
+      document.getElementById('payLeadEmail').focus();
+      return;
+    }
+    if (website) {
+      showView('err');
+      return;
+    }
+
+    var endpoint = cfg().crmLeadEndpoint;
+    if (!endpoint || !window.fetch) {
+      showView('err');
+      return;
+    }
+
+    var payload = {
+      package_tier: current.tier,
+      payment_mode: 'virtual_test',
+      game_stream: cfg().gameStream || 'Тестовая игра',
+      consent: true,
+      website: '',
+      contacts: {
+        name: name,
+        telegram: split.telegram,
+        phone: split.phone,
+        email: email,
+        comment: comment
+      }
+    };
+
+    sending = true;
+    setSubmitState();
+    formError.hidden = true;
+    fetch(endpoint, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify(payload)
+    })
+      .then(function (r) { return r.json().then(function (data) { return { okHttp: r.ok, data: data }; }, function () { return { okHttp: r.ok, data: null }; }); })
+      .then(function (res) {
+        var data = res.data || {};
+        if (res.okHttp && data.ok === true && typeof data.client_code === 'string' && /^CL-[A-Z0-9]+$/i.test(data.client_code)) {
+          codeEl.textContent = data.client_code;
+          okTier.textContent = packageLabel(current);
+          var codeNote = document.getElementById('payLeadCodeNote');
+          if (codeNote) codeNote.textContent = data.client_code;
+          copyBtn.textContent = 'Скопировать код';
+          showView('ok');
+          copyBtn.focus();
+        } else {
+          showView('err');
+        }
+      })
+      .catch(function () { showView('err'); })
+      .then(function () {
+        sending = false;
+        setSubmitState();
+      });
+  });
+
+  copyBtn.addEventListener('click', function () {
+    var code = codeEl.textContent;
+    function done() { copyBtn.textContent = 'Код скопирован'; }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(code).then(done, function () { fallbackCopy(code, done); });
+    } else fallbackCopy(code, done);
+  });
+  function fallbackCopy(text, done) {
+    var ta = document.createElement('textarea');
+    ta.value = text; ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed'; ta.style.left = '-9999px';
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); done(); } catch (err) {}
+    document.body.removeChild(ta);
+  }
+
+  var retryBtn = document.getElementById('payLeadRetry');
+  if (retryBtn) retryBtn.addEventListener('click', function () {
+    showView('form');
+    setSubmitState();
+    document.getElementById('payLeadName').focus();
+  });
 })();

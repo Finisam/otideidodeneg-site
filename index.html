@@ -18,16 +18,16 @@
 <link rel="preload" href="fonts/pt-sans-400-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="styles.css">
 <link rel="stylesheet" href="extra.css?v=20261211-lightning">
-<link rel="stylesheet" href="pay.css?v=20261214-bilety">
+<link rel="stylesheet" href="pay.css?v=20261220-ribbonart">
 <script>
   document.documentElement.classList.add('js');
   /* Если script.js не загрузится, контент всё равно появится. */
   setTimeout(function(){ if(!window.siteReady) document.documentElement.classList.remove('js'); }, 2000);
 </script>
-<script src="site-config.js?v=20261212-anketa" defer></script>
+<script src="site-config.js?v=20261220-testfunnel" defer></script>
 <script src="script.js" defer></script>
 <script src="extra.js?v=20261211-rain2" defer></script>
-<script src="pay.js?v=20261216-tariffs16" defer></script>
+<script src="pay.js?v=20261220-ribbonart" defer></script>
 <link rel="stylesheet" href="certificate.css"></head>
 <body>
 <a class="skip" href="#main">Перейти к содержанию</a>
@@ -210,7 +210,7 @@
       <details><summary>Как попасть в игру?</summary><p>Через анкету. Начать можно в разделе «Участвовать».</p></details>
       <details><summary>Как определяется роль?</summary><p>По авторской игровой методике. Это часть игры, а не научная оценка личности. Сайт роль не определяет.</p></details>
       <details><summary>Монеты настоящие?</summary><p>Нет. Это игровые голоса, настоящих денег в них нет.</p></details>
-      <details><summary>Сколько стоит участие и когда ближайшая игра?</summary><p>Участие платное. Варианты участия и цены — в разделе <a href="#pay">«Оплата участия»</a>. Дату ближайшей игры сообщим лично.</p></details>
+      <details><summary>Сколько стоит участие и когда ближайшая игра?</summary><p>Сейчас проходят 3–5 бесплатных тестовых игр. Тарифы «Новичок» и «Продвинутый» открыты в разделе <a href="#pay">«Оплата участия»</a>. «Эксперт» и благотворительный билет закрыты. Запись виртуальная: деньги не списываются, данные банковских карт не собираются. Дату игры сообщим лично.</p></details>
     </div>
   </section>
 
@@ -222,7 +222,7 @@
         <div class="paperzone joinnote__in">
           <div>
             <h2>Участвовать</h2>
-            <p id="joinText">Заполните анкету: 8–10 минут. В конце выберите вариант участия и способ оплаты — после анкеты откроется страница оплаты. Варианты и цены — в разделе <a href="#pay">«Оплата участия»</a>, дату игры сообщим лично.</p>
+            <p id="joinText">Сейчас проходят 3–5 бесплатных тестовых игр. Открытые тарифы — в разделе <a href="#pay">«Оплата участия»</a>. Нажмите «Записаться на игру»: запись виртуальная, деньги не списываются. Анкету на 8–10 минут можно заполнить отдельно. Дату игры сообщим лично.</p>
             <p class="note-small"><a href="opros/index.html" target="_blank" rel="noopener">Посмотреть анкету без отправки</a></p>
             <p class="note-small" id="joinAlt">Есть вопрос? <a href="https://t.me/keysgenius" target="_blank" rel="noopener noreferrer">Напишите в Telegram</a></p>
           </div>
@@ -232,26 +232,97 @@
       </div>
     </div>
   </section>
-  <!-- K. Оплата. ЗАГЛУШКА: реквизиты и способы оплаты добавить только после подтверждения владельцем. -->
+  <!-- K. Оплата. Тестовая игра: кнопка «Оплатить» виртуальная, деньги не списываются. -->
   <section class="section section--paper pay" id="pay">
     <div class="wrap">
       <div class="reveal">
         <h2>Оплата участия</h2>
-        <p>Выберите вариант участия и нажмите «Оплатить»: сначала откроется анкета, после неё — страница оплаты. Приём оплаты пока не подключён, ссылку пришлём письмом.</p>
+        <p>Сейчас проходят <strong>3–5 бесплатных тестовых игр</strong>. Выберите тариф «Новичок» или «Продвинутый» и нажмите «Записаться на игру». Запись виртуальная: деньги не списываются, данные банковских карт не собираются.</p>
+        <p class="pay__notice"><strong>Тестовая игра.</strong> После выбора открытого тарифа откроется короткая заявка: имя, контакт и согласие на связь с организатором.</p>
       </div>
       <!-- Тарифы строятся из PAY_CONFIG в pay.js. Цены и состав меняются только там. -->
       <div class="tariffs" id="payTariffs" hidden></div>
-      <p class="pay__fallback" id="payFallback">Варианты участия: «Новичок» — 3 000 ₽, «Продвинутый» — 10 000 ₽, «Эксперт» — 100 000 ₽. Онлайн-оплата пока недоступна.</p>
+      <figure class="charity" id="charityTicket">
+        <div class="charity__stage">
+          <button class="charity-coin" id="charityCoin" type="button" aria-label="Покрутить монету 1$">
+            <span class="charity-coin__spin">
+              <span class="charity-coin__sway" id="charityCoin3d">
+                <span class="charity-coin__side">
+                  <span class="coin coin--charity"><span class="coin__face"><span class="coin__shine"></span><span class="coin__label">1$</span></span></span>
+                </span>
+                <span class="charity-coin__side charity-coin__side--back">
+                  <span class="coin coin--charity"><span class="coin__face"><span class="coin__label">1$</span></span></span>
+                </span>
+              </span>
+            </span>
+          </button>
+          <picture class="charity__art">
+            <source srcset="assets/charity-ribbon.webp" type="image/webp">
+            <img src="assets/charity-ribbon.png" width="1200" height="540" alt="Благотворительный">
+          </picture>
+        </div>
+        <p class="charity__badge">Билетов нет</p>
+      </figure>
+      <p class="pay__fallback" id="payFallback">Тарифы: «Новичок» — 3 000 ₽, «Продвинутый» — 10 000 ₽, «Эксперт» — 100 000 ₽. Запись виртуальная, деньги не списываются.</p>
       <div>
-        <p class="note-small">Вопрос по оплате? <a href="https://t.me/keysgenius" target="_blank" rel="noopener noreferrer">Напишите в Telegram</a></p>
+        <p class="note-small">Вопрос по участию? <a href="https://t.me/keysgenius" target="_blank" rel="noopener noreferrer">Напишите в Telegram</a></p>
       </div>
     </div>
-    <div class="paysoon" id="paySoon" role="dialog" aria-modal="true" aria-labelledby="paySoonTitle" aria-describedby="paySoonText" hidden>
-      <div class="paysoon__box">
-        <h3 id="paySoonTitle">Оплата скоро будет доступна</h3>
-        <p id="paySoonText">Вы выбрали тариф <b id="paySoonTariff"></b>. Онлайн-оплата пока не подключена, деньги не списываются. Заполните анкету, и мы подскажем, как оплатить.</p>
-        <p class="paysoon__links"><a href="#join">К анкете</a> · <a href="https://t.me/keysgenius" target="_blank" rel="noopener noreferrer">Написать в Telegram</a></p>
-        <button type="button" class="paysoon__close">Закрыть</button>
+    <div class="paylead" id="payLead" hidden>
+      <div class="paylead__box" role="dialog" aria-modal="true" aria-labelledby="payLeadTitle" aria-describedby="payLeadText">
+        <button type="button" class="paylead__close" aria-label="Закрыть">×</button>
+        <div id="payLeadFormView">
+          <h3 id="payLeadTitle">Запись на тестовую игру</h3>
+          <p class="paylead__lead" id="payLeadText">Тестовая игра — оплата виртуальная, деньги не списываются.</p>
+          <p>Выбран пакет: <b class="paylead__tier" id="payLeadTier">$30 (3 000 ₽, НОВИЧОК)</b></p>
+          <form class="paylead__form" id="payLeadForm" novalidate>
+            <label>Имя (как к вам обращаться)
+              <input id="payLeadName" name="name" type="text" autocomplete="name" maxlength="80" required>
+            </label>
+            <label>Telegram или телефон
+              <input id="payLeadContact" name="contact" type="text" autocomplete="tel" maxlength="80" placeholder="@username или телефон">
+              <span class="paylead__hint">Можно указать Telegram (@username или телефон) и/или email. Нужен хотя бы один способ связи.</span>
+            </label>
+            <label>Email
+              <input id="payLeadEmail" name="email" type="email" autocomplete="email" maxlength="120">
+            </label>
+            <label>Короткий комментарий / идея <span class="paylead__hint">необязательно</span>
+              <textarea id="payLeadComment" name="comment" maxlength="500"></textarea>
+            </label>
+            <div class="paylead__hp" aria-hidden="true">
+              <label>Сайт
+                <input id="payLeadWebsite" name="website" type="text" tabindex="-1" autocomplete="off">
+              </label>
+            </div>
+            <label class="paylead__agree">
+              <input id="payLeadConsent" name="consent" type="checkbox">
+              <span>Согласен(на) на обработку и передачу моих контактов организатору игры для связи</span>
+            </label>
+            <p class="paylead__error" id="payLeadFormError" hidden></p>
+            <button class="paylead__submit" id="payLeadSubmit" type="submit" disabled>Подтвердить участие (виртуально $30)</button>
+          </form>
+        </div>
+        <div id="payLeadOk" hidden>
+          <h3>Вы записаны на тестовую игру</h3>
+          <p>Поздравляем: заявка принята. Сохраните обезличенный код участника.</p>
+          <div class="paylead__code">
+            <b id="payLeadCode">CL-XXXX</b>
+            <button type="button" class="paylead__copy" id="payLeadCopy">Скопировать код</button>
+          </div>
+          <p>Пакет: <b id="payLeadOkTier">$30 (3 000 ₽, НОВИЧОК)</b>. Виртуальная тестовая оплата — деньги не списываются.</p>
+          <p>Контакты отправлены напрямую организатору. В системе ведётся только обезличенный код <b id="payLeadCodeNote">CL-XXXX</b>.</p>
+          <div class="paylead__actions">
+            <button type="button" class="paylead__retry paylead__close-ok" id="payLeadDone">Закрыть</button>
+          </div>
+        </div>
+        <div id="payLeadErr" hidden>
+          <h3>Заявку сейчас не удалось отправить</h3>
+          <p>Сервер записи временно недоступен. Попробуйте ещё раз чуть позже или напишите организатору в Telegram — так заявка не потеряется.</p>
+          <div class="paylead__actions">
+            <button type="button" class="paylead__retry" id="payLeadRetry">Попробовать ещё раз</button>
+            <a class="paylead__tg" id="payLeadTelegram" href="https://t.me/keysgenius" target="_blank" rel="noopener noreferrer">Написать в Telegram</a>
+          </div>
+        </div>
       </div>
     </div>
   </section>
