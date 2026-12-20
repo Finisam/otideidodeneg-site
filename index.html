@@ -18,17 +18,17 @@
 <link rel="preload" href="fonts/pt-sans-400-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="styles.css">
 <link rel="stylesheet" href="extra.css?v=20261211-lightning">
-<link rel="stylesheet" href="pay.css?v=20261220-ribbonart">
+<link rel="stylesheet" href="pay.css?v=20261220-crmtickets">
 <link rel="stylesheet" href="coins.css?v=20261214-stack">
 <script>
   document.documentElement.classList.add('js');
   /* Если script.js не загрузится, контент всё равно появится. */
   setTimeout(function(){ if(!window.siteReady) document.documentElement.classList.remove('js'); }, 2000);
 </script>
-<script src="site-config.js?v=20261220-crmlead" defer></script>
+<script src="site-config.js?v=20261220-crmtickets" defer></script>
 <script src="script.js" defer></script>
 <script src="extra.js?v=20261211-rain2" defer></script>
-<script src="pay.js?v=20261220-ribbonart" defer></script>
+<script src="pay.js?v=20261220-crmtickets" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Перейти к содержанию</a>
@@ -281,7 +281,7 @@
             <img src="assets/charity-ribbon.png" width="1200" height="540" alt="Благотворительный">
           </picture>
         </div>
-        <p class="charity__badge">Билетов нет</p>
+        <p class="charity__badge" id="charityBadge">Билетов нет</p>
       </figure>
       <p class="pay__fallback" id="payFallback">Тарифы: «Новичок» — 3 000 ₽, «Продвинутый» — 10 000 ₽, «Эксперт» — 100 000 ₽. Запись виртуальная, деньги не списываются.</p>
       <div>
