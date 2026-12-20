@@ -20,7 +20,9 @@ const srv = http.createServer((q, r) => {
       p.on('console', (m) => { if (m.type() === 'error') errors.push(width + ' console: ' + m.text()); });
       await p.route('https://svoya-crm.apps.grok.bot/**', async (route) => {
         const req = route.request();
-        if (req.method() === 'POST') {
+        if (req.method() === 'POST' && req.url().includes('/api/public/visit')) {
+          await route.fulfill({ status: 204, headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': 'content-type,accept' } });
+        } else if (req.method() === 'POST') {
           const body = JSON.parse(req.postData() || '{}');
           assert.equal(body.payment_mode, 'virtual_test');
           assert.equal(body.game_stream, 'Тестовая игра');
