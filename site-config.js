@@ -17,5 +17,9 @@ window.siteConfig = {
   /* Заявки тестовой игры и живой счётчик билетов. Эндпоинты публичные, ключей здесь нет. */
   crmLeadEndpoint: 'https://svoya-crm.apps.grok.bot/api/public/game-lead',
   crmTicketsEndpoint: 'https://svoya-crm.apps.grok.bot/api/public/tickets',
-  gameStream: 'Тестовая игра'
+  gameStream: 'Тестовая игра',
+
+  /* Источник визита: сайт и публичный ping. Ключей здесь нет. */
+  sourceSite: 'ot-idei-do-deneg.com',
+  visitEndpoint: 'https://svoya-crm.apps.grok.bot/api/public/visit'
 };

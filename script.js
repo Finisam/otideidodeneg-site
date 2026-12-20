@@ -7,6 +7,72 @@
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
   var clamp = function (v, a, b) { return Math.min(b, Math.max(a, v)); };
 
+  /* Первый источник сессии и один ping визита. sessionStorage в try/catch: строгий режим не должен ронять страницу. */
+  (function () {
+    var ATTR_KEY = 'ot-idei-attr';
+    var VISIT_KEY = 'ot-idei-visit';
+    var cfg = window.siteConfig || {};
+
+    function ssGet(key) {
+      try { return window.sessionStorage.getItem(key); } catch (e) { return null; }
+    }
+    function ssSet(key, value) {
+      try { window.sessionStorage.setItem(key, value); } catch (e) {}
+    }
+    function clean(v) {
+      return typeof v === 'string' ? v.trim() : '';
+    }
+    function readStored() {
+      var raw = ssGet(ATTR_KEY);
+      if (!raw) return null;
+      try {
+        var parsed = JSON.parse(raw);
+        return parsed && typeof parsed === 'object' ? parsed : null;
+      } catch (e) { return null; }
+    }
+    function capture() {
+      var stored = readStored();
+      if (stored) return stored;
+      var attr = {};
+      var params = null;
+      try { params = new URLSearchParams(location.search); } catch (e) { params = null; }
+      if (params) {
+        ['utm_source', 'utm_medium', 'utm_campaign'].forEach(function (key) {
+          var value = clean(params.get(key));
+          if (value) attr[key] = value;
+        });
+      }
+      var referrer = clean(document.referrer);
+      if (referrer) attr.referrer = referrer;
+      ssSet(ATTR_KEY, JSON.stringify(attr));
+      return attr;
+    }
+
+    var attr = capture();
+    window.siteAttribution = attr;
+
+    if (ssGet(VISIT_KEY) === '1') return;
+    ssSet(VISIT_KEY, '1');
+    var endpoint = cfg.visitEndpoint;
+    if (!endpoint || !window.fetch) return;
+    var payload = {
+      site: cfg.sourceSite || 'ot-idei-do-deneg.com',
+      path: location.pathname
+    };
+    if (attr.utm_source) payload.utm_source = attr.utm_source;
+    if (attr.utm_medium) payload.utm_medium = attr.utm_medium;
+    if (attr.utm_campaign) payload.utm_campaign = attr.utm_campaign;
+    if (attr.referrer) payload.referrer = attr.referrer;
+    try {
+      fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+        keepalive: true
+      }).catch(function () {});
+    } catch (e) {}
+  })();
+
   /* Путь к участию из настроек */
   (function () {
     var cfg = window.siteConfig || {};

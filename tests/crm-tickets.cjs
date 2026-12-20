@@ -97,7 +97,9 @@ async function fillAndSubmit(p) {
         const p = await b.newPage({ viewport: { width, height: width === 390 ? 844 : 900 } });
         await p.route('https://svoya-crm.apps.grok.bot/**', async (route) => {
           const req = route.request();
-          if (req.method() === 'POST') {
+          if (req.method() === 'POST' && req.url().includes('/api/public/visit')) {
+            await route.fulfill({ status: 204, headers: cors });
+          } else if (req.method() === 'POST') {
             const body = JSON.parse(req.postData() || '{}');
             assert.equal(body.game_id, 'default');
             assert.equal(body.tariff, 'novichok');
@@ -137,7 +139,9 @@ async function fillAndSubmit(p) {
         const p = await b.newPage({ viewport: { width, height: width === 390 ? 844 : 900 } });
         await p.route('https://svoya-crm.apps.grok.bot/**', async (route) => {
           const req = route.request();
-          if (req.method() === 'POST') {
+          if (req.method() === 'POST' && req.url().includes('/api/public/visit')) {
+            await route.fulfill({ status: 204, headers: cors });
+          } else if (req.method() === 'POST') {
             await route.fulfill({
               status: 409,
               contentType: 'application/json',

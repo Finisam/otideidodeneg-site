@@ -417,6 +417,18 @@ var PAY_CONFIG = {
         comment: comment
       }
     };
+    payload.source_site = cfg().sourceSite || 'ot-idei-do-deneg.com';
+    var attr = window.siteAttribution;
+    if (!attr || typeof attr !== 'object') {
+      try {
+        var rawAttr = window.sessionStorage.getItem('ot-idei-attr');
+        attr = rawAttr ? JSON.parse(rawAttr) : {};
+      } catch (e) { attr = {}; }
+    }
+    if (attr.utm_source) payload.utm_source = attr.utm_source;
+    if (attr.utm_medium) payload.utm_medium = attr.utm_medium;
+    if (attr.utm_campaign) payload.utm_campaign = attr.utm_campaign;
+    if (attr.referrer) payload.referrer = attr.referrer;
 
     sending = true;
     setSubmitState();
