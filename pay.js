@@ -1,13 +1,14 @@
 /* Тарифы в разделе «Оплата участия» (#pay).
    Тестовая игра: запись виртуальная, деньги не списываются, данные карт не собираются.
    На карточках — оформление и рублёвые цены как на живом сайте.
-   В CRM уходят пакеты $30 / $100 / $1000. Адрес CRM — в site-config.js. */
+   В CRM уходят пакеты $30 / $100 / $1000 / $1. Адреса CRM и gameId — в site-config.js. */
 var PAY_CONFIG = {
   tariffs: [
-    { id: 'start', tickets: 'Осталось 30 билетов', name: 'Новичок', price: '3 000 ₽', tier: '$30' },
-    { id: 'pro', tickets: 'Осталось 3 билета', name: 'Продвинутый', price: '10 000 ₽', tier: '$100' },
-    { id: 'expert', tickets: 'Билетов уже нет', closed: true, name: 'Эксперт', price: '100 000 ₽', tier: '$1000' }
+    { id: 'start', crmKey: 'novichok', tickets: 'Осталось 30 билетов', remaining: 30, closed: false, name: 'Новичок', price: '3 000 ₽', tier: '$30' },
+    { id: 'pro', crmKey: 'prodvinuty', tickets: 'Осталось 3 билета', remaining: 3, closed: false, name: 'Продвинутый', price: '10 000 ₽', tier: '$100' },
+    { id: 'expert', crmKey: 'ekspert', tickets: 'Билетов уже нет', remaining: 0, closed: true, name: 'Эксперт', price: '100 000 ₽', tier: '$1000' }
   ],
+  charity: { id: 'charity', crmKey: 'blagotvoritelny', remaining: 0, closed: true, name: 'Благотворительный', price: '$1', tier: '$1' },
   features: [
     ['Участие в игре «От идеи до денег»', [1, 1, 1]],
     ['Работа в команде', [1, 1, 1]],
@@ -39,6 +40,33 @@ var PAY_CONFIG = {
     if (text != null) n.textContent = text;
     return n;
   }
+  function cfg() { return window.siteConfig || {}; }
+  function ticketsWord(n) {
+    var n10 = n % 10, n100 = n % 100;
+    if (n10 === 1 && n100 !== 11) return { verb: 'Остался', word: 'билет' };
+    if (n10 >= 2 && n10 <= 4 && (n100 < 12 || n100 > 14)) return { verb: 'Осталось', word: 'билета' };
+    return { verb: 'Осталось', word: 'билетов' };
+  }
+  function ticketsText(n) {
+    var d = ticketsWord(n);
+    return d.verb + ' ' + n + ' ' + d.word;
+  }
+  function isClosed(info) {
+    if (!info) return true;
+    var remaining = Number(info.remaining);
+    if (!isFinite(remaining) || remaining <= 0) return true;
+    if (info.available === false) return true;
+    return false;
+  }
+  function findTariff(crmKey) {
+    var i;
+    for (i = 0; i < PAY_CONFIG.tariffs.length; i++) if (PAY_CONFIG.tariffs[i].crmKey === crmKey) return PAY_CONFIG.tariffs[i];
+    if (PAY_CONFIG.charity.crmKey === crmKey) return PAY_CONFIG.charity;
+    return null;
+  }
+
+  var cardRefs = {};
+  var leadOpener = null;
 
   PAY_CONFIG.tariffs.forEach(function (t, ti) {
     var card = el('article', 'tariff tariff--' + t.id);
@@ -61,32 +89,122 @@ var PAY_CONFIG = {
       li.appendChild(el('span', 'visually-hidden', on ? ' — входит' : ' — не входит'));
       list.appendChild(li);
     });
-    var btn, note;
-    if (t.closed) {
-      card.classList.add('tariff--soldout');
-      card.setAttribute('aria-disabled', 'true');
-      btn = el('button', 'tariff__btn tariff__btn--off', 'Записаться на игру');
-      btn.type = 'button';
-      btn.disabled = true;
-      btn.setAttribute('aria-disabled', 'true');
-      btn.setAttribute('aria-label', 'Тариф «' + t.name + '» закрыт, билетов уже нет');
-      note = 'Выберите другой тариф';
-      card.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); });
-    } else {
-      btn = el('button', 'tariff__btn', 'Записаться на игру');
-      btn.type = 'button';
-      btn.setAttribute('aria-haspopup', 'dialog');
-      btn.setAttribute('aria-label', 'Записаться на игру, тариф «' + t.name + '», ' + t.price);
-      btn.addEventListener('click', function () { openLead(btn, t); });
-      note = 'Запись виртуальная';
-    }
+    var btn = el('button', 'tariff__btn', 'Записаться на игру');
+    btn.type = 'button';
+    btn.addEventListener('click', function () {
+      if (t.closed) return;
+      if (leadOpener) leadOpener(btn, t);
+    });
+    var note = el('p', 'tariff__soon', 'Запись виртуальная');
     var foot = el('div', 'tariff__foot');
     foot.appendChild(btn);
-    foot.appendChild(el('p', 'tariff__soon', note));
+    foot.appendChild(note);
     card.appendChild(head); card.appendChild(price); card.appendChild(list); card.appendChild(foot);
+    card.addEventListener('click', function (e) {
+      if (!t.closed) return;
+      e.preventDefault();
+      e.stopPropagation();
+    });
     box.appendChild(card);
+    cardRefs[t.crmKey] = { card: card, tickets: tk, btn: btn, note: note, tariff: t };
   });
   box.removeAttribute('hidden');
+
+  function applyCard(t) {
+    var ref = cardRefs[t.crmKey];
+    if (!ref) return;
+    if (t.closed) {
+      t.tickets = 'Билетов уже нет';
+      ref.card.classList.add('tariff--soldout');
+      ref.card.setAttribute('aria-disabled', 'true');
+      ref.tickets.textContent = t.tickets;
+      ref.btn.className = 'tariff__btn tariff__btn--off';
+      ref.btn.disabled = true;
+      ref.btn.removeAttribute('aria-haspopup');
+      ref.btn.setAttribute('aria-disabled', 'true');
+      ref.btn.setAttribute('aria-label', 'Тариф «' + t.name + '» закрыт, билетов уже нет');
+      ref.note.textContent = 'Выберите другой тариф';
+    } else {
+      t.tickets = ticketsText(t.remaining);
+      ref.card.classList.remove('tariff--soldout');
+      ref.card.removeAttribute('aria-disabled');
+      ref.tickets.textContent = t.tickets;
+      ref.btn.className = 'tariff__btn';
+      ref.btn.disabled = false;
+      ref.btn.setAttribute('aria-haspopup', 'dialog');
+      ref.btn.removeAttribute('aria-disabled');
+      ref.btn.setAttribute('aria-label', 'Записаться на игру, тариф «' + t.name + '», ' + t.price);
+      ref.note.textContent = 'Запись виртуальная';
+    }
+  }
+
+  function applyCharity() {
+    var t = PAY_CONFIG.charity;
+    var badge = document.querySelector('#charityTicket .charity__badge');
+    var coin = document.getElementById('charityCoin');
+    if (badge) {
+      if (t.closed) {
+        badge.textContent = 'Билетов нет';
+        badge.classList.remove('charity__badge--open');
+      } else {
+        badge.textContent = ticketsText(t.remaining);
+        badge.classList.add('charity__badge--open');
+      }
+    }
+    if (coin) {
+      coin.setAttribute('aria-label', t.closed
+        ? 'Покрутить монету 1$'
+        : 'Покрутить монету 1$ и записаться на благотворительный тариф');
+    }
+  }
+
+  function applyTariffs(tariffs) {
+    if (!tariffs || typeof tariffs !== 'object') return;
+    PAY_CONFIG.tariffs.forEach(function (t) {
+      var info = tariffs[t.crmKey];
+      if (!info) return;
+      var remaining = Number(info.remaining);
+      t.remaining = isFinite(remaining) ? remaining : 0;
+      t.closed = isClosed(info);
+      applyCard(t);
+    });
+    var charityInfo = tariffs[PAY_CONFIG.charity.crmKey];
+    if (charityInfo) {
+      var left = Number(charityInfo.remaining);
+      PAY_CONFIG.charity.remaining = isFinite(left) ? left : 0;
+      PAY_CONFIG.charity.closed = isClosed(charityInfo);
+      applyCharity();
+    }
+  }
+
+  function lockTariff(crmKey) {
+    var patch = {};
+    patch[crmKey] = { remaining: 0, total: 0, available: false };
+    applyTariffs(patch);
+  }
+
+  PAY_CONFIG.tariffs.forEach(applyCard);
+  applyCharity();
+
+  function ticketsUrl() {
+    var base = cfg().crmTicketsEndpoint;
+    if (!base) return '';
+    var gameId = cfg().gameId || 'default';
+    return base + (base.indexOf('?') < 0 ? '?' : '&') + 'game_id=' + encodeURIComponent(gameId);
+  }
+  function loadTickets() {
+    var url = ticketsUrl();
+    if (!url || !window.fetch) return;
+    fetch(url, { cache: 'no-store', headers: { Accept: 'application/json' } })
+      .then(function (r) {
+        if (!r.ok) return null;
+        return r.json();
+      })
+      .then(function (data) {
+        if (data && data.tariffs) applyTariffs(data.tariffs);
+      })
+      .catch(function () { /* CRM недоступна: оставляем запасные 30 / 3 / 0 / 0 */ });
+  }
 
   function alignRows() {
     var lists = box.querySelectorAll('.tariff__list');
@@ -127,8 +245,11 @@ var PAY_CONFIG = {
         coin.classList.remove('is-spin');
         spinning = false;
       }, 1200);
+      if (!PAY_CONFIG.charity.closed && leadOpener) leadOpener(coin, PAY_CONFIG.charity);
     });
   })();
+
+  loadTickets();
 
   var modal = document.getElementById('payLead');
   if (!modal) return;
@@ -152,11 +273,11 @@ var PAY_CONFIG = {
   var current = null;
   var sending = false;
 
-  function cfg() { return window.siteConfig || {}; }
   function telegramHref() { return cfg().telegramUrl || 'https://t.me/keysgenius'; }
   if (tgLink) tgLink.href = telegramHref();
 
   function packageLabel(t) {
+    if (t.crmKey === 'blagotvoritelny') return t.tier + ' (' + t.name.toUpperCase() + ')';
     return t.tier + ' (' + t.price + ', ' + t.name.toUpperCase() + ')';
   }
   function focusables() {
@@ -181,7 +302,7 @@ var PAY_CONFIG = {
     errView.hidden = view !== 'err';
   }
   function setSubmitState() {
-    submitBtn.disabled = sending || !consentEl.checked;
+    submitBtn.disabled = sending || !consentEl.checked || !current || current.closed;
     submitBtn.textContent = current
       ? 'Подтвердить участие (виртуально ' + current.tier + ')'
       : 'Подтвердить участие';
@@ -212,6 +333,7 @@ var PAY_CONFIG = {
     sending = false;
     if (lastFocus) lastFocus.focus();
   }
+  leadOpener = openLead;
 
   function looksLikePhone(v) {
     var digits = v.replace(/[^\d]/g, '');
@@ -280,6 +402,8 @@ var PAY_CONFIG = {
     }
 
     var payload = {
+      game_id: cfg().gameId || 'default',
+      tariff: current.crmKey,
       package_tier: current.tier,
       payment_mode: 'virtual_test',
       game_stream: cfg().gameStream || 'Тестовая игра',
@@ -302,10 +426,23 @@ var PAY_CONFIG = {
       headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
       body: JSON.stringify(payload)
     })
-      .then(function (r) { return r.json().then(function (data) { return { okHttp: r.ok, data: data }; }, function () { return { okHttp: r.ok, data: null }; }); })
+      .then(function (r) {
+        return r.json().then(
+          function (data) { return { status: r.status, okHttp: r.ok, data: data }; },
+          function () { return { status: r.status, okHttp: r.ok, data: null }; }
+        );
+      })
       .then(function (res) {
         var data = res.data || {};
-        if (res.okHttp && data.ok === true && typeof data.client_code === 'string' && /^CL-[A-Z0-9]+$/i.test(data.client_code)) {
+        if (res.status === 409 && data.error === 'sold_out') {
+          if (data.tariffs) applyTariffs(data.tariffs);
+          else if (current) lockTariff(current.crmKey);
+          showFormError('Билетов на этот тариф уже нет');
+          setSubmitState();
+          return;
+        }
+        if ((res.status === 201 || res.okHttp) && data.ok === true && typeof data.client_code === 'string' && /^CL-[A-Z0-9]+$/i.test(data.client_code)) {
+          if (data.tariffs) applyTariffs(data.tariffs);
           codeEl.textContent = data.client_code;
           okTier.textContent = packageLabel(current);
           var codeNote = document.getElementById('payLeadCodeNote');

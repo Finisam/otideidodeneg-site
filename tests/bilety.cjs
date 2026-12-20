@@ -15,6 +15,7 @@ const srv = http.createServer((q, r) => {
   const b = await chromium.launch(launch);
   try {
     const p = await b.newPage({ viewport: { width: 1280, height: 900 } });
+    await p.route('https://svoya-crm.apps.grok.bot/**', (route) => route.abort());
     await p.goto('http://localhost:' + srv.address().port + '/');
     await p.locator('#pay .tariff').first().waitFor({ timeout: 10000 });
     assert.equal(await p.locator('#pay .tariff').count(), 3);
