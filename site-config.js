@@ -9,5 +9,9 @@ window.siteConfig = {
   telegramUrl: 'https://t.me/keysgenius',
 
   /* Организатор для подвала. Пусто: строка скрыта. */
-  organizer: ''
+  organizer: '',
+
+  /* Заявки тестовой игры уходят в CRM. Эндпоинт публичный, ключей здесь нет. */
+  crmLeadEndpoint: 'https://svoya-crm.apps.grok.bot/api/public/game-lead',
+  gameStream: 'Тестовая игра'
 };
