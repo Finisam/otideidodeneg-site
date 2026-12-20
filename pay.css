@@ -129,7 +129,7 @@
 /* Подвал с золотой печатью */
 #pay .tariff__foot{position:relative;padding:16px 18px 30px}
 #pay .tariff__foot::after{
-  content:"₽";position:absolute;right:16px;top:8px;width:44px;height:44px;border-radius:50%;
+  content:"$";position:absolute;right:16px;top:8px;width:44px;height:44px;border-radius:50%;
   display:flex;align-items:center;justify-content:center;font:700 20px/1 var(--serif);color:#6B4A0F;
   background:radial-gradient(circle at 35% 30%,#FFF4C8 0,#E9C556 35%,#B98A24 70%,#896019 100%);
   box-shadow:0 0 0 3px #D4AF37,0 0 0 4px #896019,0 3px 8px rgba(0,0,0,.3);transform:rotate(-12deg)
@@ -224,3 +224,99 @@
 /* Тариф без билетов: кнопка выключена */
 #pay .tariff__btn--off{cursor:default;filter:grayscale(1);opacity:.6;pointer-events:none}
 #pay .tariff--soldout .tariff__tickets{filter:grayscale(1)}
+
+/* Тестовые пакеты $1 / $30 / $100 / $1000 */
+#pay .pay__notice{
+  margin:18px 0 0;padding:16px 18px;border:1px solid rgba(23,60,43,.22);border-radius:10px;
+  background:rgba(255,253,244,.72);color:var(--ink);line-height:1.45
+}
+#pay .pay__notice strong{color:var(--green-dark)}
+#pay .note-small,#pay .note-small a{color:var(--green-text)}
+#pay .wrap{max-width:1280px}
+#pay .tariffs{
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:22px;margin-top:36px;margin-bottom:28px
+}
+#pay .tariffs::before{top:var(--head);height:var(--band)}
+#pay .tariff,#pay .tariff--pro{
+  margin:0;outline:none;z-index:1;--head:118px;--band:104px
+}
+#pay .tariff--pro{box-shadow:inset 0 0 0 3px #F1E8C8,inset 0 0 0 4px #42654C,0 8px 24px rgba(23,60,43,.22)}
+#pay .tariff__name,#pay .tariff--pro .tariff__name{font-size:clamp(22px,2.2vw,30px)}
+#pay .tariff__sum,#pay .tariff--pro .tariff__sum{font-size:clamp(32px,3vw,44px)}
+#pay .tariff__tickets,#pay .tariff--pro .tariff__tickets{
+  font-size:clamp(15px,1.4vw,18px);padding:6px 12px;white-space:normal;text-align:center
+}
+#pay .tariff__list,#pay .tariff--pro .tariff__list{font-size:15px}
+#pay .tariff__btn,#pay .tariff--pro .tariff__btn{font-size:17px;padding:12px 22px;min-width:0;width:100%;max-width:180px}
+#pay .tariff__foot,#pay .tariff--pro .tariff__foot{padding:16px 18px 58px}
+#pay .tariff__soon{padding-right:8px}
+#pay .tariff__foot::after{top:auto;bottom:10px;right:12px}
+#pay .tariff__list li{min-height:0}
+@media (min-width:861px){
+  #pay .tariffs{grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;margin-top:42px;margin-bottom:36px}
+  #pay .tariff--pro{margin-block:0;--head:118px;--band:104px}
+}
+@media (max-width:1100px){
+  #pay .tariffs{grid-template-columns:repeat(2,minmax(0,1fr));gap:36px 22px;max-width:760px;margin-left:auto;margin-right:auto}
+  #pay .tariffs::before{display:none}
+  #pay .tariff,#pay .tariff--pro{background:#F1E8C8;margin:0}
+  #pay .tariff__price{background:linear-gradient(100deg,#173C2B 0,#2B5B42 45%,#173C2B 100%)}
+}
+@media (max-width:640px){
+  #pay .tariffs{grid-template-columns:minmax(0,1fr);gap:48px;max-width:520px}
+}
+@media (max-width:400px){
+  #pay .tariff__foot::after{top:auto;bottom:18px;right:8px}
+  #pay .tariff__foot,#pay .tariff--pro .tariff__foot{padding-right:50px}
+}
+
+/* Модальное окно заявки на тестовую игру */
+.paylead{position:fixed;inset:0;z-index:1000;display:flex;align-items:flex-start;justify-content:center;padding:24px 14px;overflow:auto;background:rgba(7,19,14,.72)}
+.paylead[hidden]{display:none}
+.paylead__box{
+  position:relative;max-width:520px;width:100%;margin:auto;padding:28px 24px 22px;border-radius:18px;
+  background:var(--paper);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.45);border:1px solid var(--gold)
+}
+.paylead__box h3{margin:0 36px 10px 0;font:700 26px/1.15 var(--serif);color:var(--green-dark)}
+.paylead__lead,.paylead__box p{margin:0 0 12px;line-height:1.45}
+.paylead__tier{font-weight:700;color:var(--green-dark)}
+.paylead__close{
+  position:absolute;top:12px;right:12px;width:40px;height:40px;border:0;border-radius:50%;cursor:pointer;
+  font:700 22px/1 var(--sans);color:var(--green-dark);background:transparent
+}
+.paylead__close:focus-visible,.paylead__copy:focus-visible,.paylead__submit:focus-visible,.paylead__retry:focus-visible,.paylead__tg:focus-visible{
+  outline:3px solid var(--green-dark);outline-offset:3px
+}
+.paylead__form{display:grid;gap:12px;margin-top:8px}
+.paylead__form label{display:grid;gap:6px;font-weight:700;color:var(--green-dark)}
+.paylead__form input[type=text],.paylead__form input[type=email],.paylead__form textarea{
+  width:100%;padding:11px 12px;border:1px solid rgba(23,60,43,.35);border-radius:8px;
+  font:400 16px/1.35 var(--sans);color:var(--ink);background:#fffdf4
+}
+.paylead__form textarea{min-height:84px;resize:vertical}
+.paylead__hint{margin:0;font-size:14px;font-weight:400;color:var(--green-text)}
+.paylead__hp{position:absolute;left:-10000px;width:1px;height:1px;overflow:hidden}
+.paylead__form label.paylead__agree{display:flex;flex-direction:row;gap:10px;align-items:flex-start;font-weight:400;color:var(--ink)}
+.paylead__agree input{margin-top:4px;flex:none;width:18px;height:18px}
+.paylead__error{margin:0;padding:10px 12px;border-radius:8px;background:#f4e1c8;color:#6B4A0F}
+.paylead__submit,.paylead__copy,.paylead__retry,.paylead__tg{
+  display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:12px 18px;
+  border:0;border-radius:999px;cursor:pointer;font:700 16px/1.2 var(--sans);text-decoration:none;text-align:center
+}
+.paylead__submit{width:100%;color:var(--coin-ink);background:var(--foil);background-size:200% 100%;box-shadow:0 4px 0 var(--gold-shadow)}
+.paylead__submit:disabled{cursor:not-allowed;filter:grayscale(.4);opacity:.55;box-shadow:none}
+.paylead__copy,.paylead__retry{color:var(--gold-light);background:var(--green-dark)}
+.paylead__tg{color:var(--green-dark);background:transparent;border:1px solid var(--green-dark)}
+.paylead__code{
+  display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;
+  margin:8px 0 14px;padding:12px 14px;border-radius:10px;background:#173C2B;color:var(--gold-light)
+}
+.paylead__code b{font:700 28px/1 var(--serif);letter-spacing:.04em}
+.paylead__actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px}
+@media (max-width:400px){
+  .paylead{padding:12px 8px}
+  .paylead__box{padding:24px 16px 18px}
+  .paylead__box h3{font-size:22px}
+  .paylead__code b{font-size:24px}
+}

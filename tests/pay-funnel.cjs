@@ -1,0 +1,87 @@
+// Проверка тестовой воронки: пакеты, модалка, согласие, подтверждение.
+// Запуск: node tests/pay-funnel.cjs
+const { chromium } = require('playwright-core');
+const http = require('http'), fs = require('fs'), path = require('path'), assert = require('assert');
+const root = path.resolve(__dirname, '..');
+const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.png': 'image/png', '.woff2': 'font/woff2' };
+const srv = http.createServer((q, r) => {
+  const f = path.join(root, decodeURIComponent(q.url.split('?')[0]).replace(/\/$/, '/index.html'));
+  fs.readFile(f, (e, b) => { if (e) { r.writeHead(404); r.end(); } else { r.writeHead(200, { 'content-type': types[path.extname(f)] || 'application/octet-stream' }); r.end(b); } });
+}).listen(0);
+
+(async () => {
+  const launch = { executablePath: process.env.CHROME_PATH || '/usr/bin/google-chrome', args: ['--no-sandbox'] };
+  const b = await chromium.launch(launch);
+  const errors = [];
+  try {
+    for (const width of [1280, 390]) {
+      const p = await b.newPage({ viewport: { width, height: width === 390 ? 844 : 900 } });
+      p.on('pageerror', (e) => errors.push(width + ': ' + e.message));
+      p.on('console', (m) => { if (m.type() === 'error') errors.push(width + ' console: ' + m.text()); });
+      await p.route('https://svoya-crm.apps.grok.bot/**', async (route) => {
+        const req = route.request();
+        if (req.method() === 'POST') {
+          const body = JSON.parse(req.postData() || '{}');
+          assert.equal(body.payment_mode, 'virtual_test');
+          assert.equal(body.game_stream, 'Тестовая игра');
+          assert.equal(body.consent, true);
+          assert.equal(body.website, '');
+          assert.ok(['$1', '$30', '$100', '$1000'].includes(body.package_tier));
+          await route.fulfill({
+            status: 200,
+            contentType: 'application/json',
+            headers: { 'access-control-allow-origin': '*' },
+            body: JSON.stringify({ ok: true, client_code: 'CL-TEST' })
+          });
+        } else {
+          await route.fulfill({ status: 204, headers: { 'access-control-allow-origin': '*' } });
+        }
+      });
+      await p.goto('http://127.0.0.1:' + srv.address().port + '/#pay');
+      await p.locator('#pay .tariff').first().waitFor();
+      assert.deepEqual(await p.locator('#pay .tariff__sum').allTextContents(), ['$1', '$30', '$100', '$1000']);
+      assert.equal(await p.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1), true);
+
+      await p.locator('#pay .tariff--usd30 .tariff__btn').click();
+      await p.locator('#payLead').waitFor({ state: 'visible' });
+      assert.equal(await p.locator('#payLeadTier').textContent(), '$30');
+      assert.match(await p.locator('#payLeadText').textContent(), /оплата виртуальная, деньги не списываются/);
+      assert.equal(await p.locator('#payLeadSubmit').isDisabled(), true);
+
+      await p.locator('#payLeadName').fill('Тестовый участник');
+      await p.locator('#payLeadContact').fill('@preview_user');
+      await p.locator('#payLeadSubmit').click({ force: true });
+      assert.equal(await p.locator('#payLead').isVisible(), true);
+      assert.equal(await p.locator('#payLeadOk').isVisible(), false);
+
+      await p.locator('#payLeadConsent').check();
+      assert.equal(await p.locator('#payLeadSubmit').isDisabled(), false);
+      await p.locator('#payLeadSubmit').click();
+      await p.locator('#payLeadOk').waitFor({ state: 'visible' });
+      assert.equal(await p.locator('#payLeadCode').textContent(), 'CL-TEST');
+      assert.equal(await p.locator('#payLeadOkTier').textContent(), '$30');
+      await p.locator('#payLeadDone').click();
+      await p.close();
+    }
+
+    const pErr = await b.newPage({ viewport: { width: 1280, height: 900 } });
+    pErr.on('pageerror', (e) => errors.push('err: ' + e.message));
+    await pErr.route('https://svoya-crm.apps.grok.bot/**', (route) => route.abort());
+    await pErr.goto('http://127.0.0.1:' + srv.address().port + '/#pay');
+    await pErr.locator('#pay .tariff--usd1 .tariff__btn').click();
+    await pErr.locator('#payLeadName').fill('Тест');
+    await pErr.locator('#payLeadEmail').fill('preview@example.com');
+    await pErr.locator('#payLeadConsent').check();
+    await pErr.locator('#payLeadSubmit').click();
+    await pErr.locator('#payLeadErr').waitFor({ state: 'visible' });
+    assert.match(await pErr.locator('#payLeadErr').innerText(), /Telegram/);
+    assert.equal(await pErr.locator('#payLeadTelegram').getAttribute('href'), 'https://t.me/keysgenius');
+    await pErr.close();
+
+    assert.deepEqual(errors, []);
+    console.log('pay funnel OK');
+  } finally {
+    await b.close();
+    srv.close();
+  }
+})().catch((e) => { console.error(e); process.exitCode = 1; });
