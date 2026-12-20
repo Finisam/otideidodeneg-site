@@ -24,14 +24,40 @@ const srv = http.createServer((q, r) => {
           const body = JSON.parse(req.postData() || '{}');
           assert.equal(body.payment_mode, 'virtual_test');
           assert.equal(body.game_stream, 'Тестовая игра');
+          assert.equal(body.game_id, 'default');
           assert.equal(body.consent, true);
           assert.equal(body.website, '');
           assert.ok(['$30', '$100'].includes(body.package_tier));
+          assert.ok(['novichok', 'prodvinuty'].includes(body.tariff));
+          await route.fulfill({
+            status: 201,
+            contentType: 'application/json',
+            headers: { 'access-control-allow-origin': '*' },
+            body: JSON.stringify({
+              ok: true,
+              client_code: 'CL-TEST',
+              tariffs: {
+                novichok: { remaining: 29, total: 30, available: true },
+                prodvinuty: { remaining: 3, total: 3, available: true },
+                ekspert: { remaining: 0, total: 0, available: false },
+                blagotvoritelny: { remaining: 0, total: 0, available: false }
+              }
+            })
+          });
+        } else if (req.url().includes('/api/public/tickets')) {
           await route.fulfill({
             status: 200,
             contentType: 'application/json',
             headers: { 'access-control-allow-origin': '*' },
-            body: JSON.stringify({ ok: true, client_code: 'CL-TEST' })
+            body: JSON.stringify({
+              game_id: 'default',
+              tariffs: {
+                novichok: { remaining: 30, total: 30, available: true },
+                prodvinuty: { remaining: 3, total: 3, available: true },
+                ekspert: { remaining: 0, total: 0, available: false },
+                blagotvoritelny: { remaining: 0, total: 0, available: false }
+              }
+            })
           });
         } else {
           await route.fulfill({ status: 204, headers: { 'access-control-allow-origin': '*' } });
@@ -78,6 +104,7 @@ const srv = http.createServer((q, r) => {
       await p.locator('#payLeadOk').waitFor({ state: 'visible' });
       assert.equal(await p.locator('#payLeadCode').textContent(), 'CL-TEST');
       assert.equal(await p.locator('#payLeadOkTier').textContent(), '$30 (3 000 ₽, НОВИЧОК)');
+      assert.equal(await p.locator('#pay .tariff--start .tariff__tickets').textContent(), 'Осталось 29 билетов');
       await p.locator('#payLeadDone').click();
       await p.close();
     }

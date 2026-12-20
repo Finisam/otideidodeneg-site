@@ -11,7 +11,11 @@ window.siteConfig = {
   /* Организатор для подвала. Пусто: строка скрыта. */
   organizer: '',
 
-  /* Заявки тестовой игры уходят в CRM. Эндпоинт публичный, ключей здесь нет. */
+  /* Идентификатор игры в CRM. Для следующей посадки достаточно сменить эту строку. */
+  gameId: 'default',
+
+  /* Заявки тестовой игры и живой счётчик билетов. Эндпоинты публичные, ключей здесь нет. */
   crmLeadEndpoint: 'https://svoya-crm.apps.grok.bot/api/public/game-lead',
+  crmTicketsEndpoint: 'https://svoya-crm.apps.grok.bot/api/public/tickets',
   gameStream: 'Тестовая игра'
 };
