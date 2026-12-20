@@ -2,6 +2,11 @@ const {chromium}=require('playwright-core');
 (async()=>{let b=await chromium.launch({channel:'msedge'});try{for(let width of [320,375,1280]){let p=await b.newPage({viewport:{width,height:870},deviceScaleFactor:1,reducedMotion:'reduce'});p.setDefaultTimeout(10000);p.on('pageerror',e=>console.log(e.message));await p.route('https://**',r=>r.request().url().startsWith(process.env.TEST_SITE||'file:')?r.continue():r.abort());await p.goto(process.env.TEST_SITE||require('url').pathToFileURL(process.cwd()+'/index.html').href);let joinHref=await p.locator('#joinCoin').getAttribute('href');console.log(joinHref);
 /* Анкета по-прежнему открывается с монеты «Участвовать». Кнопки пакетов открывают виртуальную заявку. */
 const A='https://wtpflp.chatium.ru/ot-idei-do-deneg/anketa';require('assert').equal(joinHref,A);
+require('assert').equal(await p.locator('#join .roomreq').count(),1);
+require('assert').equal(await p.locator('#pay .roomreq').count(),1);
+require('assert').equal(await p.locator('#join .roomreq__title').innerText(),'ВАЖНО — ОБЯЗАТЕЛЬНОЕ УСЛОВИЕ ВХОДА В КОМНАТУ');
+require('assert').equal(await p.evaluate(()=>{const box=document.querySelector('#join .roomreq');const form=document.querySelector('#join .joinnote');return !!(box&&form&&(box.compareDocumentPosition(form)&Node.DOCUMENT_POSITION_FOLLOWING))}),true);
+require('assert').equal(await p.evaluate(()=>document.documentElement.scrollWidth),width);
 require('assert').equal(await p.locator('#pay button.tariff__btn').count(),3);
 require('assert').deepEqual(await p.locator('#pay .tariff__sum').allTextContents(),['3 000 ₽','10 000 ₽','100 000 ₽']);
 /* Анкету проверяем в локальном демо: без тарифа (как с монеты) и с тарифом start (как с первой кнопки). */
@@ -9,15 +14,20 @@ await p.goto(new URL(width<=375?'opros/index.html':'opros/index.html?tariff=star
 const l=s=>p.locator(s),next=()=>l('.an-primary').click(),check=async i=>{console.log(width,i,await p.evaluate(()=>[document.documentElement.scrollWidth,document.querySelector('h1,h2')?.innerText]));await p.screenshot({path:__dirname+'/'+width+'-form'+i+'.jpg'})};
 const agree=l('.charter input'), start=l('.charter button');
 const verify=require('assert');
-verify.equal(await l('.charter li').count(),18);
+verify.equal(await l('.charter ol li').count(),18);
+verify.equal(await l('.charter-roomreq').count(),1);
+verify.equal(await l('.charter-roomreq__title').innerText(),'ВАЖНО — ОБЯЗАТЕЛЬНОЕ УСЛОВИЕ ВХОДА В КОМНАТУ');
+verify((await l('.charter-roomreq__lead').innerText()).includes('Для участия в игре обязательны КАМЕРА и МИКРОФОН.'));
+verify.equal(await l('.charter-roomreq__list li').count(),3);
+verify.equal(await p.evaluate(()=>{const box=document.querySelector('.charter-roomreq');const list=document.querySelector('.charter ol');return !!(box&&list&&(box.compareDocumentPosition(list)&Node.DOCUMENT_POSITION_FOLLOWING))}),true);
 verify.equal(await l('.charter-warning + .charter-respect + .charter-agree').count(),1);
 verify.equal(await l('.charter-warning').innerText(),'Нарушитель будет немедленно и безвозвратно удалён из всех наших сообществ и всех проектов, в которых он участвует. Без предупреждений, обсуждений, исключений и возможности восстановления.');
 verify(await start.isDisabled());
 verify.equal(await l('.an-step:disabled').count(),4);
 verify.equal(await l('.an-note').count(),0);
 verify.equal(await p.evaluate(()=>document.documentElement.scrollWidth),width);
-verify.equal(await l('.charter li').last().innerText(),'ИИ-помощник постоянно контролирует соблюдение правил во всех чатах нашего комьюнити.');
-verify((await l('.charter li').nth(2).innerText()).includes('моральные, физические и психологические'));
+verify.equal(await l('.charter ol li').last().innerText(),'ИИ-помощник постоянно контролирует соблюдение правил во всех чатах нашего комьюнити.');
+verify((await l('.charter ol li').nth(2).innerText()).includes('моральные, физические и психологические'));
 await p.evaluate(()=>document.fonts.ready);
 verify(await p.evaluate(()=>document.fonts.check('700 32px CharterTT','ВНИМАНИЕ')));
 await l('.charter').screenshot({path:__dirname+'/'+width+'-rules.png'});
