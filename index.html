@@ -17,17 +17,17 @@
 <link rel="preload" href="fonts/old-standard-tt-700-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/pt-sans-400-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="styles.css">
-<link rel="stylesheet" href="extra.css?v=20261220-roomframe">
-<link rel="stylesheet" href="pay.css?v=20261220-crmtickets">
+<link rel="stylesheet" href="extra.css?v=20261220-tariffs4">
+<link rel="stylesheet" href="pay.css?v=20261220-tariffs4">
 <script>
   document.documentElement.classList.add('js');
   /* Если script.js не загрузится, контент всё равно появится. */
   setTimeout(function(){ if(!window.siteReady) document.documentElement.classList.remove('js'); }, 2000);
 </script>
-<script src="site-config.js?v=20261220-source" defer></script>
+<script src="site-config.js?v=20261220-tariffs4" defer></script>
 <script src="script.js?v=20261220-source" defer></script>
 <script src="extra.js?v=20261211-rain2" defer></script>
-<script src="pay.js?v=20261220-source" defer></script>
+<script src="pay.js?v=20261220-tariffs4" defer></script>
 <link rel="stylesheet" href="certificate.css"></head>
 <body>
 <a class="skip" href="#main">Перейти к содержанию</a>
@@ -43,7 +43,7 @@
       <a href="#steps">Как проходит</a>
       <a href="#coins">Монеты</a>
       <a href="#faq">Вопросы</a>
-      <a href="#pay">Оплата</a>
+      <a href="#tariffs">Оплата</a>
       <a class="nav__join" href="#join">Участвовать</a>
     </nav>
     <a class="pill" href="#join">Участвовать</a>
@@ -210,7 +210,7 @@
       <details><summary>Как попасть в игру?</summary><p>Через анкету. Начать можно в разделе «Участвовать».</p></details>
       <details><summary>Как определяется роль?</summary><p>По авторской игровой методике. Это часть игры, а не научная оценка личности. Сайт роль не определяет.</p></details>
       <details><summary>Монеты настоящие?</summary><p>Нет. Это игровые голоса, настоящих денег в них нет.</p></details>
-      <details><summary>Сколько стоит участие и когда ближайшая игра?</summary><p>Сейчас проходят 3–5 бесплатных тестовых игр. Тарифы «Новичок» и «Продвинутый» открыты в разделе <a href="#pay">«Оплата участия»</a>. «Эксперт» и благотворительный билет закрыты. Запись виртуальная: деньги не списываются, данные банковских карт не собираются. Дату игры сообщим лично.</p></details>
+      <details><summary>Сколько стоит участие и когда ближайшая игра?</summary><p>Сейчас проходят 3–5 бесплатных тестовых игр. Тарифы «Начинающий» и «Продвинутый» открыты в разделе <a href="#tariffs">«Оплата участия»</a>. «Благотворительный» и «Корпоративный» закрыты. После выбора открытого тарифа откроется анкета Chatium. Дату игры сообщим лично.</p></details>
     </div>
   </section>
 
@@ -233,12 +233,12 @@
         <div class="paperzone joinnote__in">
           <div>
             <h2>Участвовать</h2>
-            <p id="joinText">Сейчас проходят 3–5 бесплатных тестовых игр. Открытые тарифы — в разделе <a href="#pay">«Оплата участия»</a>. Нажмите «Записаться на игру»: запись виртуальная, деньги не списываются. Анкету на 8–10 минут можно заполнить отдельно. Дату игры сообщим лично.</p>
+            <p id="joinText">Сейчас проходят 3–5 бесплатных тестовых игр. Открытые тарифы — в разделе <a href="#tariffs">«Оплата участия»</a>. Выберите тариф и заполните анкету Chatium. Дату игры сообщим лично.</p>
             <p class="note-small"><a href="opros/index.html" target="_blank" rel="noopener">Посмотреть анкету без отправки</a></p>
             <p class="note-small" id="joinAlt">Есть вопрос? <a href="https://t.me/keysgenius" target="_blank" rel="noopener noreferrer">Напишите в Telegram</a></p>
           </div>
           <!-- Ссылка рабочая и без JavaScript. При смене анкеты поменять и здесь, и в site-config.js. -->
-          <a class="coin coin--big" id="joinCoin" href="https://wtpflp.chatium.ru/ot-idei-do-deneg/anketa" target="_blank" rel="noopener noreferrer"><span class="coin__face"><span class="coin__shine"></span><span class="coin__label" id="joinCoinLabel">Анкета</span></span></a>
+          <a class="coin coin--big" id="joinCoin" href="https://wtpflp.chatium.ru/ot-idei-do-deneg/anketa?tariff=start" target="_blank" rel="noopener noreferrer"><span class="coin__face"><span class="coin__shine"></span><span class="coin__label" id="joinCoinLabel">Анкета</span></span></a>
         </div>
       </div>
     </div>
@@ -259,33 +259,12 @@
       </aside>
       <div class="reveal">
         <h2>Оплата участия</h2>
-        <p>Сейчас проходят <strong>3–5 бесплатных тестовых игр</strong>. Выберите тариф «Новичок» или «Продвинутый» и нажмите «Записаться на игру». Запись виртуальная: деньги не списываются, данные банковских карт не собираются.</p>
-        <p class="pay__notice"><strong>Тестовая игра.</strong> После выбора открытого тарифа откроется короткая заявка: имя, контакт и согласие на связь с организатором.</p>
+        <p>Сейчас проходят <strong>3–5 бесплатных тестовых игр</strong>. Выберите тариф «Начинающий» или «Продвинутый» и нажмите «Записаться на игру». Откроется анкета Chatium выбранного тарифа.</p>
+        <p class="pay__notice"><strong>Тестовая игра.</strong> «Благотворительный» и «Корпоративный» закрыты. У «Продвинутого» лимит 3 места.</p>
       </div>
       <!-- Тарифы строятся из PAY_CONFIG в pay.js. Цены и состав меняются только там. -->
-      <div class="tariffs" id="payTariffs" hidden></div>
-      <figure class="charity" id="charityTicket">
-        <div class="charity__stage">
-          <button class="charity-coin" id="charityCoin" type="button" aria-label="Покрутить монету 1$">
-            <span class="charity-coin__spin">
-              <span class="charity-coin__sway" id="charityCoin3d">
-                <span class="charity-coin__side">
-                  <span class="coin coin--charity"><span class="coin__face"><span class="coin__shine"></span><span class="coin__label">1$</span></span></span>
-                </span>
-                <span class="charity-coin__side charity-coin__side--back">
-                  <span class="coin coin--charity"><span class="coin__face"><span class="coin__label">1$</span></span></span>
-                </span>
-              </span>
-            </span>
-          </button>
-          <picture class="charity__art">
-            <source srcset="assets/charity-ribbon.webp" type="image/webp">
-            <img src="assets/charity-ribbon.png" width="1200" height="540" alt="Благотворительный">
-          </picture>
-        </div>
-        <p class="charity__badge">Билетов нет</p>
-      </figure>
-      <p class="pay__fallback" id="payFallback">Тарифы: «Новичок» — 3 000 ₽, «Продвинутый» — 10 000 ₽, «Эксперт» — 100 000 ₽. Запись виртуальная, деньги не списываются.</p>
+      <div class="tariffs" id="tariffs" hidden></div>
+      <p class="pay__fallback" id="payFallback">Тарифы: «Благотворительный» — $1, «Начинающий» — $30 / 3 000 ₽, «Продвинутый» — от $100 / 10 000 ₽, «Корпоративный» — $1 000 / 100 000 ₽.</p>
       <div>
         <p class="note-small">Вопрос по участию? <a href="https://t.me/keysgenius" target="_blank" rel="noopener noreferrer">Напишите в Telegram</a></p>
       </div>
