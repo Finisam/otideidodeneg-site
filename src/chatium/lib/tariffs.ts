@@ -30,7 +30,7 @@ export const PAYMENT_LINKS: Record<TariffId, Record<PayMethod, string>> = {
   expert: { ru: "", foreign: "", bank: "" },
 };
 
-export const PAY_HELP_TELEGRAM = "https://t.me/keysgenius";
+export const PAY_HELP_TELEGRAM = "https://t.me/otideidodenegBot";
 
 export function toTariffId(value: unknown): TariffId | "" {
   return TARIFFS.some((t) => t.id === value) ? (value as TariffId) : "";

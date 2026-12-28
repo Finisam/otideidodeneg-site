@@ -563,7 +563,7 @@
 <button type="button" class="an-ghost" @click="revise">Изменить способ оплаты</button>
 <a href="../index.html">Вернуться на сайт</a>
 </div>
-<p class="help" v-if="step===4">Вопросы по оплате? <a href="https://t.me/keysgenius" target="_blank" rel="noopener noreferrer">Напишите в Telegram</a></p>
+<p class="help" v-if="step===4">Вопросы по оплате? <a href="https://t.me/otideidodenegBot" target="_blank" rel="noopener noreferrer">Напишите в Telegram</a></p>
 </section>
 
     <p class="an-foot">

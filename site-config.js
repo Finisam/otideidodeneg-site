@@ -6,7 +6,7 @@ window.siteConfig = {
   formUrl: 'https://wtpflp.chatium.ru/ot-idei-do-deneg/anketa?tariff=start',
 
   /* Telegram. Контакт из старого черновика, ждёт подтверждения Alex. */
-  telegramUrl: 'https://t.me/keysgenius',
+  telegramUrl: 'https://t.me/otideidodenegBot',
 
   /* Организатор для подвала. Пусто: строка скрыта. */
   organizer: '',

@@ -56,6 +56,6 @@ for(let i of [3,4]){await check(i);let rows=l('.an-ws__range');if(i===4){await l
 for(let x of await rows.all())await x.press('End');if(i===3)await next()}
 if(width<=375){await l('.method').first().click();assert.equal(await l('.chosen').count(),0);assert(await l('#plan option[value=expert]').isDisabled());await l('#plan').selectOption('pro')}else assert.equal(await l('#plan').inputValue(),'start');
 await l('.payment').screenshot({path:__dirname+'/'+width+'-methods.jpg'});
-for(let i=0;i<3;i++){let x=l('.method').nth(i),title=await x.innerText();await x.click();assert.equal(await l('.chosen').innerText(),title);assert.equal(await l('.help a').getAttribute('href'),'https://t.me/keysgenius');assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth),width);await l('.an-ghost').click()}console.log('methods OK',width)
+for(let i=0;i<3;i++){let x=l('.method').nth(i),title=await x.innerText();await x.click();assert.equal(await l('.chosen').innerText(),title);assert.equal(await l('.help a').getAttribute('href'),'https://t.me/otideidodenegBot');assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth),width);await l('.an-ghost').click()}console.log('methods OK',width)
 }}finally{await b.close()}})()
 
