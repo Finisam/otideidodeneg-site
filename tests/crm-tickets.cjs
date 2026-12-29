@@ -17,7 +17,7 @@ function ticketsBody(counts) {
     const remaining = counts[k];
     tariffs[k] = { remaining, total: remaining, available: remaining > 0 };
   });
-  return JSON.stringify({ game_id: 'default', tariffs });
+  return JSON.stringify({ siteCrm: true, status: 200, data: { game_id: 'default', tariffs } });
 }
 
 (async () => {
@@ -29,7 +29,7 @@ function ticketsBody(counts) {
 
       {
         const p = await b.newPage({ viewport: { width, height: width === 390 ? 844 : 900 } });
-        await p.route('https://svoya-crm.apps.grok.bot/**', (route) => route.abort());
+        await p.route('https://xn------lddcbbeeazc4edh0d.xn--p1ai/**', (route) => route.abort());
         await p.goto(origin + '/#tariffs');
         await p.locator('#tariffs .tariff').first().waitFor();
         assert.equal(await p.locator('#tariffs .tariff').count(), 4);
@@ -44,8 +44,8 @@ function ticketsBody(counts) {
 
       {
         const p = await b.newPage({ viewport: { width, height: width === 390 ? 844 : 900 } });
-        await p.route('https://svoya-crm.apps.grok.bot/**', async (route) => {
-          if (route.request().url().includes('/api/public/tickets')) {
+        await p.route('https://xn------lddcbbeeazc4edh0d.xn--p1ai/**', async (route) => {
+          if (route.request().url().includes('/site-crm/tickets')) {
             await route.fulfill({ status: 200, contentType: 'application/json', headers: cors, body: ticketsBody({ novichok: 21, prodvinuty: 3, ekspert: 1, blagotvoritelny: 5 }) });
           } else {
             await route.fulfill({ status: 204, headers: cors });

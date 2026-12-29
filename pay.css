@@ -237,7 +237,7 @@
 }
 #pay .pay__notice strong{color:var(--green-dark)}
 
-/* Благотворительный билет: утверждённая лента, монета 1$ и закрытый статус */
+/* Гостевой билет: закрытый статус */
 #pay .charity{
   display:block;width:min(100%,980px);margin:18px auto 8px;padding:0;border:0;background:transparent
 }

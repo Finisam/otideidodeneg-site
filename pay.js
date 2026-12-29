@@ -6,10 +6,10 @@ var PAY_CONFIG = {
   startFormUrl: 'https://wtpflp.chatium.ru/ot-idei-do-deneg/anketa?tariff=start',
   proFormUrl: 'https://wtpflp.chatium.ru/ot-idei-do-deneg/anketa-pro',
   tariffs: [
-    { id: 'charity', crmKey: 'blagotvoritelny', tickets: 'Билетов уже нет', remaining: 0, closed: true, lockClosed: true, name: 'Благотворительный', price: '$1', per: 'за участие', href: '' },
-    { id: 'start', crmKey: 'novichok', tickets: 'Осталось 30 билетов', remaining: 30, closed: false, lockClosed: false, name: 'Начинающий', price: '$30', per: '3 000 ₽', href: 'https://wtpflp.chatium.ru/ot-idei-do-deneg/anketa?tariff=start' },
-    { id: 'pro', crmKey: 'prodvinuty', tickets: 'Осталось 2 билета', remaining: 2, closed: false, lockClosed: false, pinRemaining: 2, name: 'Продвинутый', price: 'от $100', per: '10 000 ₽', href: 'https://wtpflp.chatium.ru/ot-idei-do-deneg/anketa-pro' },
-    { id: 'corp', crmKey: 'ekspert', tickets: 'Билетов уже нет', remaining: 0, closed: true, lockClosed: true, name: 'Корпоративный', price: '$1 000', per: '100 000 ₽', href: '' }
+    { id: 'charity', crmKey: 'blagotvoritelny', tickets: 'Билетов уже нет', remaining: 0, closed: true, lockClosed: true, name: 'Гостевой', price: 'Гостевой', per: 'закрытый тариф', href: '' },
+    { id: 'start', crmKey: 'novichok', tickets: 'Осталось 30 билетов', remaining: 30, closed: false, lockClosed: false, name: 'Начинающий', price: '3 000 ₽', per: 'ориентир на будущие платные игры', href: 'https://wtpflp.chatium.ru/ot-idei-do-deneg/anketa?tariff=start' },
+    { id: 'pro', crmKey: 'prodvinuty', tickets: 'Осталось 2 билета', remaining: 2, closed: false, lockClosed: false, pinRemaining: 2, name: 'Продвинутый', price: '10 000 ₽', per: 'ориентир на будущие платные игры', href: 'https://wtpflp.chatium.ru/ot-idei-do-deneg/anketa-pro' },
+    { id: 'corp', crmKey: 'ekspert', tickets: 'Билетов уже нет', remaining: 0, closed: true, lockClosed: true, name: 'Корпоративный', price: '100 000 ₽', per: 'ориентир на будущие платные игры', href: '' }
   ],
   features: [
     ['Участие в игре «От идеи до денег»', [1, 1, 1, 1]],
@@ -70,8 +70,11 @@ var PAY_CONFIG = {
     var tk = el('span', 'tariff__tickets', t.tickets);
     head.appendChild(tk);
     var price = el('p', 'tariff__price');
-    price.appendChild(el('span', 'tariff__sum', t.price));
+    var sum = el('span', 'tariff__sum', t.price);
+    if (t.id !== 'charity') sum.className = 'tariff__sum tariff__sum--later';
+    price.appendChild(sum);
     price.appendChild(el('span', 'tariff__per', t.per));
+    if (t.id !== 'charity') price.appendChild(el('span', 'tariff__free', 'В тестовый период — бесплатно'));
     var list = el('ul', 'tariff__list');
     PAY_CONFIG.features.forEach(function (f) {
       var on = !!f[1][ti];

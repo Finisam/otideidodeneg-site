@@ -15,12 +15,16 @@ const UTM_QUERY = '?utm_source=youtube&utm_medium=social&utm_campaign=igra';
 
 function ticketsBody() {
   return JSON.stringify({
-    game_id: 'default',
-    tariffs: {
-      novichok: { remaining: 30, total: 30, available: true },
-      prodvinuty: { remaining: 3, total: 3, available: true },
-      ekspert: { remaining: 0, total: 0, available: false },
-      blagotvoritelny: { remaining: 0, total: 0, available: false }
+    siteCrm: true,
+    status: 200,
+    data: {
+      game_id: 'default',
+      tariffs: {
+        novichok: { remaining: 30, total: 30, available: true },
+        prodvinuty: { remaining: 3, total: 3, available: true },
+        ekspert: { remaining: 0, total: 0, available: false },
+        blagotvoritelny: { remaining: 0, total: 0, available: false }
+      }
     }
   });
 }
@@ -45,31 +49,31 @@ function readAttr(p) {
       const p = await b.newPage({ viewport: { width, height: width === 390 ? 844 : 900 } });
       p.on('pageerror', (e) => errors.push(e.message));
       p.on('console', (m) => { if (m.type() === 'error') errors.push('console: ' + m.text()); });
-      await p.route('https://svoya-crm.apps.grok.bot/**', async (route) => {
+      await p.route('https://xn------lddcbbeeazc4edh0d.xn--p1ai/**', async (route) => {
         const req = route.request();
-        if (req.method() === 'POST' && req.url().includes('/api/public/visit')) {
+        if (req.method() === 'POST' && req.url().includes('/site-crm/visit')) {
           visits.push(JSON.parse(req.postData() || '{}'));
-          await route.fulfill({ status: 204, headers: cors });
+          await route.fulfill({ status: 200, contentType: 'application/json', headers: cors, body: JSON.stringify({ siteCrm: true, status: 200, data: { ok: true } }) });
           return;
         }
-        if (req.method() === 'POST' && req.url().includes('/api/public/game-lead')) {
+        if (req.method() === 'POST' && req.url().includes('/site-crm/game-lead')) {
           leads.push(JSON.parse(req.postData() || '{}'));
           await route.fulfill({
-            status: 201,
+            status: 200,
             contentType: 'application/json',
             headers: cors,
-            body: JSON.stringify({ ok: true, client_code: 'CL-SRC1', tariffs: JSON.parse(ticketsBody()).tariffs })
+            body: JSON.stringify({ siteCrm: true, status: 201, data: { ok: true, client_code: 'CL-SRC1', tariffs: JSON.parse(ticketsBody()).data.tariffs } })
           });
           return;
         }
-        if (req.url().includes('/api/public/tickets')) {
+        if (req.url().includes('/site-crm/tickets')) {
           await route.fulfill({ status: 200, contentType: 'application/json', headers: cors, body: ticketsBody() });
           return;
         }
         await route.fulfill({ status: 204, headers: cors });
       });
 
-      const firstVisit = p.waitForRequest((r) => r.method() === 'POST' && r.url().includes('/api/public/visit'));
+      const firstVisit = p.waitForRequest((r) => r.method() === 'POST' && r.url().includes('/site-crm/visit'));
       await p.goto(origin + '/' + UTM_QUERY, { referer: REFERRER });
       await firstVisit;
       await p.locator('#pay .tariff').first().waitFor();
@@ -114,25 +118,29 @@ function readAttr(p) {
       for (const fail of ['abort', 401, 403]) {
         const q = await b.newPage({ viewport: { width, height: width === 390 ? 844 : 900 } });
         q.on('pageerror', (e) => errors.push(String(fail) + ': ' + e.message));
-        await q.route('https://svoya-crm.apps.grok.bot/**', async (route) => {
+        await q.route('https://xn------lddcbbeeazc4edh0d.xn--p1ai/**', async (route) => {
           const req = route.request();
-          if (req.url().includes('/api/public/visit')) {
+          if (req.url().includes('/site-crm/visit')) {
             if (fail === 'abort') await route.abort();
             else await route.fulfill({ status: fail, contentType: 'application/json', headers: cors, body: '{"error":"private"}' });
             return;
           }
-          if (req.url().includes('/api/public/tickets')) {
+          if (req.url().includes('/site-crm/tickets')) {
             await route.fulfill({
               status: 200,
               contentType: 'application/json',
               headers: cors,
               body: JSON.stringify({
-                game_id: 'default',
-                tariffs: {
-                  novichok: { remaining: 21, total: 30, available: true },
-                  prodvinuty: { remaining: 2, total: 3, available: true },
-                  ekspert: { remaining: 0, total: 0, available: false },
-                  blagotvoritelny: { remaining: 0, total: 0, available: false }
+                siteCrm: true,
+                status: 200,
+                data: {
+                  game_id: 'default',
+                  tariffs: {
+                    novichok: { remaining: 21, total: 30, available: true },
+                    prodvinuty: { remaining: 2, total: 3, available: true },
+                    ekspert: { remaining: 0, total: 0, available: false },
+                    blagotvoritelny: { remaining: 0, total: 0, available: false }
+                  }
                 }
               })
             });

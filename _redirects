@@ -1,3 +1,7 @@
 /preview / 302
 /preview/ / 302
 /preview/* /:splat 302
+/docs/privacy /docs/privacy.html 200
+/docs/consent /docs/consent.html 200
+/docs/mailing /docs/mailing.html 200
+/docs/rules /docs/rules.html 200
