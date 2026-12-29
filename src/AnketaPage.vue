@@ -183,7 +183,7 @@
 
           <div class="an-field" :class="{ 'is-bad': errors.email }">
             <label class="an-label" for="email"
-              ><span class="an-num">4.</span> Email</label
+              ><span class="an-num">4.</span> Электронная почта</label>
             >
             <input
               id="email"
@@ -268,15 +268,15 @@
                 <b>Я согласен(на) на обработку персональных данных</b>
                 <span class="an-check__hint">
                   <b>Прочитайте внимательно.</b> Ставя галочку, вы даёте
-                  согласие на обработку: фамилия, имя, телефон, email, Telegram
+                  согласие на обработку: фамилия, имя, телефон, электронная почта, Telegram
                   (если указан), дата рождения и ответы анкеты — чтобы
                   рассмотреть заявку, подобрать команду и допустить к игре.
                   Подробно:
-                  <a href="https://wtpflp.chatium.ru/legal/consent" target="_blank" rel="noopener"
+                  <a href="../docs/consent.html" target="_blank" rel="noopener"
                     >условия согласия</a
                   >
                   и
-                  <a href="https://wtpflp.chatium.ru/legal/policy" target="_blank" rel="noopener"
+                  <a href="../docs/privacy.html" target="_blank" rel="noopener"
                     >политика обработки</a
                   >.
                 </span>
@@ -363,7 +363,7 @@
                 <span class="an-check__hint">
                   Отдельное согласие на рассылку: анонсы, даты игр и
                   предложения.
-                  <a href="https://wtpflp.chatium.ru/legal/mailing" target="_blank" rel="noopener"
+                  <a href="../docs/mailing.html" target="_blank" rel="noopener"
                     >Условия</a
                   >. Отписаться можно в любом письме.
                 </span>

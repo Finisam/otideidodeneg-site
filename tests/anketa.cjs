@@ -8,7 +8,7 @@ require('assert').equal(await p.locator('#join .roomreq__title').innerText(),'В
 require('assert').equal(await p.evaluate(()=>{const box=document.querySelector('#join .roomreq');const form=document.querySelector('#join .joinnote');return !!(box&&form&&(box.compareDocumentPosition(form)&Node.DOCUMENT_POSITION_FOLLOWING))}),true);
 require('assert').equal(await p.evaluate(()=>document.documentElement.scrollWidth),width);
 require('assert').equal(await p.locator('#tariffs .tariff').count(),4);
-require('assert').deepEqual(await p.locator('#tariffs .tariff__sum').allTextContents(),['$1','$30','от $100','$1 000']);
+require('assert').deepEqual(await p.locator('#tariffs .tariff__sum').allTextContents(),['Гостевой','3 000 ₽','10 000 ₽','100 000 ₽']);
 require('assert').equal(await p.locator('#tariffs .tariff--start .tariff__btn').getAttribute('href'),A);
 require('assert').equal(await p.locator('#tariffs .tariff--pro .tariff__btn').getAttribute('href'),'https://wtpflp.chatium.ru/ot-idei-do-deneg/anketa-pro');
 require('assert').equal(await p.locator('#tariffs .tariff--charity .tariff__btn').isDisabled(),true);

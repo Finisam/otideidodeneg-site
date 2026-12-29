@@ -24,11 +24,13 @@
   /* Если script.js не загрузится, контент всё равно появится. */
   setTimeout(function(){ if(!window.siteReady) document.documentElement.classList.remove('js'); }, 2000);
 </script>
-<script src="site-config.js?v=20261220-tariffs4" defer></script>
+<script src="site-config.js?v=20261229-legal" defer></script>
 <script src="script.js?v=20261220-source" defer></script>
 <script src="extra.js?v=20261211-rain2" defer></script>
-<script src="pay.js?v=20261220-tariffs4" defer></script>
-<link rel="stylesheet" href="certificate.css"></head>
+<script src="pay.js?v=20261229-legal" defer></script>
+<link rel="stylesheet" href="certificate.css">
+<link rel="stylesheet" href="legal-ui.css?v=20261229b">
+<script src="legal-ui.js?v=20261229b" defer></script></head>
 <body>
 <a class="skip" href="#main">Перейти к содержанию</a>
 <div class="progress" aria-hidden="true"><span></span></div>
@@ -210,7 +212,7 @@
       <details><summary>Как попасть в игру?</summary><p>Через анкету. Начать можно в разделе «Участвовать».</p></details>
       <details><summary>Как определяется роль?</summary><p>По авторской игровой методике. Это часть игры, а не научная оценка личности. Сайт роль не определяет.</p></details>
       <details><summary>Монеты настоящие?</summary><p>Нет. Это игровые голоса, настоящих денег в них нет.</p></details>
-      <details><summary>Сколько стоит участие и когда ближайшая игра?</summary><p>Сейчас проходят 3–5 бесплатных тестовых игр. Тарифы «Начинающий» и «Продвинутый» открыты в разделе <a href="#tariffs">«Оплата участия»</a>. «Благотворительный» и «Корпоративный» закрыты. После выбора открытого тарифа откроется анкета Chatium. Дату игры сообщим лично.</p></details>
+      <details><summary>Сколько стоит участие и когда ближайшая игра?</summary><p>Сейчас проходят 3–5 бесплатных тестовых игр. Тарифы «Начинающий» и «Продвинутый» открыты в разделе <a href="#tariffs">«Оплата участия»</a>. «Гостевой» и «Корпоративный» закрыты. После выбора открытого тарифа откроется анкета Chatium. Дату игры сообщим лично.</p></details>
     </div>
   </section>
 
@@ -260,11 +262,11 @@
       <div class="reveal">
         <h2>Оплата участия</h2>
         <p>Сейчас проходят <strong>3–5 бесплатных тестовых игр</strong>. Выберите тариф «Начинающий» или «Продвинутый» и нажмите «Записаться на игру». Откроется анкета Chatium выбранного тарифа.</p>
-        <p class="pay__notice"><strong>Тестовая игра.</strong> «Благотворительный» и «Корпоративный» закрыты. У «Продвинутого» лимит 3 места.</p>
+        <p class="pay__notice"><strong>Тестовая игра.</strong> «Гостевой» и «Корпоративный» закрыты. У «Продвинутого» лимит 3 места.</p>
       </div>
       <!-- Тарифы строятся из PAY_CONFIG в pay.js. Цены и состав меняются только там. -->
       <div class="tariffs" id="tariffs" hidden></div>
-      <p class="pay__fallback" id="payFallback">Тарифы: «Благотворительный» — $1, «Начинающий» — $30 / 3 000 ₽, «Продвинутый» — от $100 / 10 000 ₽, «Корпоративный» — $1 000 / 100 000 ₽.</p>
+      <p class="pay__fallback" id="payFallback">Тарифы: «Гостевой» закрыт, «Начинающий» — 3 000 ₽, «Продвинутый» — 10 000 ₽, «Корпоративный» — 100 000 ₽ (ориентиры для будущих платных игр). В тестовый период участие бесплатное, деньги не списываются.</p>
       <div>
         <p class="note-small">Вопрос по участию? <a href="https://t.me/otideidodenegBot" target="_blank" rel="noopener noreferrer">Напишите в Telegram</a></p>
       </div>
@@ -275,16 +277,16 @@
         <div id="payLeadFormView">
           <h3 id="payLeadTitle">Запись на тестовую игру</h3>
           <p class="paylead__lead" id="payLeadText">Тестовая игра — оплата виртуальная, деньги не списываются.</p>
-          <p>Выбран пакет: <b class="paylead__tier" id="payLeadTier">$30 (3 000 ₽, НОВИЧОК)</b></p>
+          <p>Выбран тариф: <b class="paylead__tier" id="payLeadTier">Начинающий</b></p>
           <form class="paylead__form" id="payLeadForm" novalidate>
             <label>Имя (как к вам обращаться)
               <input id="payLeadName" name="name" type="text" autocomplete="name" maxlength="80" required>
             </label>
             <label>Telegram или телефон
-              <input id="payLeadContact" name="contact" type="text" autocomplete="tel" maxlength="80" placeholder="@username или телефон">
-              <span class="paylead__hint">Можно указать Telegram (@username или телефон) и/или email. Нужен хотя бы один способ связи.</span>
+              <input id="payLeadContact" name="contact" type="text" autocomplete="tel" maxlength="80" placeholder="имя пользователя в Telegram или телефон">
+              <span class="paylead__hint">Можно указать Telegram (имя пользователя или телефон) и/или электронную почту. Нужен хотя бы один способ связи.</span>
             </label>
-            <label>Email
+            <label>Электронная почта
               <input id="payLeadEmail" name="email" type="email" autocomplete="email" maxlength="120">
             </label>
             <label>Короткий комментарий / идея <span class="paylead__hint">необязательно</span>
@@ -297,10 +299,15 @@
             </div>
             <label class="paylead__agree">
               <input id="payLeadConsent" name="consent" type="checkbox">
-              <span>Согласен(на) на обработку и передачу моих контактов организатору игры для связи</span>
+              <span>Даю <a href="docs/consent.html" target="_blank" rel="noopener noreferrer">согласие на обработку персональных данных</a> оператору — ИП Гасс Александру Анатольевичу (ИНН 234104509404). С условиями обработки можно ознакомиться в <a href="docs/privacy.html" target="_blank" rel="noopener noreferrer">Политике обработки персональных данных</a>.</span>
+            </label>
+            <label class="paylead__agree paylead__agree--optional">
+              <input id="payLeadMarketing" name="marketing_consent" type="checkbox">
+              <span>Согласен(на) получать информационные и рекламные рассылки — <a href="docs/mailing.html" target="_blank" rel="noopener noreferrer">условия согласия на рассылки</a> (необязательно)</span>
             </label>
             <p class="paylead__error" id="payLeadFormError" hidden></p>
-            <button class="paylead__submit" id="payLeadSubmit" type="submit" disabled>Подтвердить участие (виртуально $30)</button>
+            <button class="paylead__submit" id="payLeadSubmit" type="submit" disabled>Подтвердить участие (бесплатный тест)</button>
+            <p class="paylead__rules">Нажимая кнопку, вы подтверждаете, что ознакомились с <a href="docs/rules.html" target="_blank" rel="noopener noreferrer">Правилами участия</a> в тестовых играх.</p>
           </form>
         </div>
         <div id="payLeadOk" hidden>
@@ -310,8 +317,8 @@
             <b id="payLeadCode">CL-XXXX</b>
             <button type="button" class="paylead__copy" id="payLeadCopy">Скопировать код</button>
           </div>
-          <p>Пакет: <b id="payLeadOkTier">$30 (3 000 ₽, НОВИЧОК)</b>. Виртуальная тестовая оплата — деньги не списываются.</p>
-          <p>Контакты отправлены напрямую организатору. В системе ведётся только обезличенный код <b id="payLeadCodeNote">CL-XXXX</b>.</p>
+          <p>Тариф: <b id="payLeadOkTier">Начинающий</b>. Бесплатная тестовая запись — деньги не списываются.</p>
+          <p>Ваши контакты сохранены на сервере в России. В рабочей системе учёта ведётся только обезличенный код <b id="payLeadCodeNote">CL-XXXX</b>.</p>
           <div class="paylead__actions">
             <button type="button" class="paylead__retry paylead__close-ok" id="payLeadDone">Закрыть</button>
           </div>
@@ -337,6 +344,16 @@
       <p class="foot__name">От идеи до денег</p>
       <p>Командная игра. Заработок не гарантируется. Монеты игровые.</p>
       <p><a href="golosovanie/index.html">Демо голосования</a></p>
+      <div class="foot__legal">
+        <p class="foot__req">ИП Гасс Александр Анатольевич · ИНН 234104509404 · ОГРНИП 324265100011809</p>
+        <p class="foot__contacts">Электронная почта: <a href="mailto:bitnik59@mail.ru">bitnik59@mail.ru</a> · Telegram: <a href="https://t.me/otideidodenegBot" target="_blank" rel="noopener noreferrer">@otideidodenegBot</a></p>
+        <nav class="foot__links" aria-label="Юридические документы">
+          <a href="docs/privacy.html">Политика обработки ПДн</a>
+          <a href="docs/consent.html">Согласие на обработку ПДн</a>
+          <a href="docs/mailing.html">Согласие на рассылки</a>
+          <a href="docs/rules.html">Правила участия</a>
+        </nav>
+      </div>
       <p id="organizer" hidden></p>
     </div>
   </div>

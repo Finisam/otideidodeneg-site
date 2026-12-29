@@ -1,0 +1,165 @@
+/* Юридический подвал, согласия у формы и cookie-баннер — стиль «От идеи до денег» */
+.foot__legal{
+  flex:1 1 100%;
+  width:100%;
+  grid-column:1 / -1;
+  margin-top:16px;
+  padding-top:14px;
+  border-top:1.5px solid rgba(18,61,43,.24);
+  display:grid;
+  gap:8px;
+  font-size:14.5px;
+  line-height:1.55;
+  color:#123d2b;
+  text-align:left;
+}
+.foot__legal p{margin:0;color:#123d2b}
+.foot__req{font-weight:700;color:#0b2b1d}
+.foot__links{
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px 18px;
+  align-items:center;
+}
+.foot__links a,
+.foot__contacts a{
+  color:#0e3324;
+  font-weight:700;
+  text-decoration:underline;
+  text-underline-offset:3px;
+}
+.foot__links a:hover,
+.foot__contacts a:hover{color:#7a5614}
+
+/* Подвал на светлых страницах (opros, golosovanie, docs) */
+.legal-foot{
+  max-width:920px;
+  margin:36px auto 24px;
+  padding:20px 18px 28px;
+  border-top:2px solid rgba(18,61,43,.22);
+  color:#123d2b;
+  font:14.5px/1.6 "PT Sans",system-ui,-apple-system,sans-serif;
+  display:grid;
+  gap:8px;
+  text-align:left;
+}
+.legal-foot p{margin:0}
+.legal-foot__req{font-weight:700;color:#0b2b1d}
+.legal-foot__links{
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px 16px;
+}
+.legal-foot a{
+  color:#0e3324;
+  font-weight:700;
+  text-decoration:underline;
+  text-underline-offset:3px;
+}
+.legal-foot a:hover{color:#7a5614}
+
+/* Ссылки внутри подписей чекбоксов в форме записи */
+.paylead__agree a{
+  color:#0e3324;
+  font-weight:700;
+  text-decoration:underline;
+  text-underline-offset:2px;
+}
+.paylead__agree--optional{
+  margin-top:-2px;
+  font-size:13.5px;
+  opacity:.95;
+}
+
+/* Аккуратная надпись «ГОСТЬ» на монете и читаемая лента «ГОСТЕВОЙ» под монетой */
+.coin--charity .coin__label{
+  font-size:clamp(15px,2.4vw,22px) !important;
+  letter-spacing:.06em;
+}
+.charity__stage{
+  display:flex !important;
+  flex-direction:column !important;
+  align-items:center !important;
+  gap:0 !important;
+}
+.charity-coin{
+  position:relative !important;
+  left:auto !important;
+  top:auto !important;
+  right:auto !important;
+  transform:none !important;
+  z-index:2;
+  margin:0 auto -16px !important;
+}
+.charity__art--svg{
+  position:relative !important;
+  z-index:3;
+  display:block;
+  width:min(100%,480px);
+  margin:0 auto;
+}
+.charity__art--svg svg{
+  display:block;
+  width:100%;
+  height:auto;
+  filter:drop-shadow(0 8px 18px rgba(7,19,14,.28));
+}
+
+/* Ненавязчивый cookie-баннер */
+.cookie-bar{
+  position:fixed;
+  left:16px;
+  right:16px;
+  bottom:16px;
+  z-index:9999;
+  max-width:760px;
+  margin:0 auto;
+  background:#0c2118;
+  color:#f6eeda;
+  border:1.5px solid #c69a45;
+  border-radius:10px;
+  box-shadow:0 12px 32px rgba(0,0,0,.42);
+  padding:14px 18px;
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px 18px;
+  font:15px/1.45 "PT Sans",system-ui,-apple-system,sans-serif;
+}
+.cookie-bar[hidden]{display:none !important}
+.cookie-bar__text{margin:0;flex:1 1 320px}
+.cookie-bar__text a{
+  color:#f0cf7b;
+  font-weight:700;
+  text-decoration:underline;
+  text-underline-offset:3px;
+}
+.cookie-bar__btn{
+  flex:0 0 auto;
+  cursor:pointer;
+  border:1.5px solid #e6c16c;
+  background:linear-gradient(180deg,#d8ae56,#b68731);
+  color:#0a1e15;
+  font:700 15px/1 "PT Sans",system-ui,sans-serif;
+  padding:12px 22px;
+  border-radius:7px;
+  min-height:44px;
+}
+.cookie-bar__btn:hover,
+.cookie-bar__btn:focus-visible{
+  background:linear-gradient(180deg,#e8c26d,#c8983d);
+  outline:2px solid #fff3cf;
+  outline-offset:2px;
+}
+@media (max-width:560px){
+  .cookie-bar{left:10px;right:10px;bottom:10px;padding:14px}
+  .cookie-bar__btn{width:100%}
+}
+
+/* Рублёвые ориентиры тарифов в бесплатный тестовый период */
+#pay .tariff__price{height:auto;min-height:var(--band);padding:10px 8px}
+#pay .tariff__sum--later{text-decoration:line-through;text-decoration-thickness:2px;text-decoration-color:#f1d38a;opacity:.8}
+#pay .tariff__free{display:block;margin-top:6px;font:700 17px/1.25 "PT Sans",system-ui,sans-serif;color:#fff3cf}
+.paylead__rules{margin:10px 0 0;font-size:14px;line-height:1.45;color:#385447;text-align:center}
+.paylead__rules a{color:#0e3324;font-weight:700;text-decoration:underline;text-underline-offset:2px}

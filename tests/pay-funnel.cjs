@@ -21,20 +21,24 @@ const PRO = 'https://wtpflp.chatium.ru/ot-idei-do-deneg/anketa-pro';
       const p = await b.newPage({ viewport: { width, height: width === 390 ? 844 : 900 } });
       p.on('pageerror', (e) => errors.push(width + ': ' + e.message));
       p.on('console', (m) => { if (m.type() === 'error') errors.push(width + ' console: ' + m.text()); });
-      await p.route('https://svoya-crm.apps.grok.bot/**', async (route) => {
+      await p.route('https://xn------lddcbbeeazc4edh0d.xn--p1ai/**', async (route) => {
         const req = route.request();
-        if (req.url().includes('/api/public/tickets')) {
+        if (req.url().includes('/site-crm/tickets')) {
           await route.fulfill({
             status: 200,
             contentType: 'application/json',
             headers: { 'access-control-allow-origin': '*' },
             body: JSON.stringify({
-              game_id: 'default',
-              tariffs: {
-                novichok: { remaining: 29, total: 30, available: true },
-                prodvinuty: { remaining: 3, total: 3, available: true },
-                ekspert: { remaining: 0, total: 0, available: false },
-                blagotvoritelny: { remaining: 0, total: 0, available: false }
+              siteCrm: true,
+              status: 200,
+              data: {
+                game_id: 'default',
+                tariffs: {
+                  novichok: { remaining: 29, total: 30, available: true },
+                  prodvinuty: { remaining: 3, total: 3, available: true },
+                  ekspert: { remaining: 0, total: 0, available: false },
+                  blagotvoritelny: { remaining: 0, total: 0, available: false }
+                }
               }
             })
           });
@@ -45,9 +49,9 @@ const PRO = 'https://wtpflp.chatium.ru/ot-idei-do-deneg/anketa-pro';
       await p.goto('http://127.0.0.1:' + srv.address().port + '/#tariffs');
       await p.locator('#tariffs .tariff').first().waitFor();
       assert.equal(await p.locator('#tariffs .tariff').count(), 4);
-      assert.deepEqual(await p.locator('#tariffs .tariff__name').evaluateAll((ns) => ns.map((n) => n.childNodes[0].textContent.trim())), ['Благотворительный', 'Начинающий', 'Продвинутый', 'Корпоративный']);
-      assert.deepEqual(await p.locator('#tariffs .tariff__sum').allTextContents(), ['$1', '$30', 'от $100', '$1 000']);
-      assert.deepEqual(await p.locator('#tariffs .tariff__per').allTextContents(), ['за участие', '3 000 ₽', '10 000 ₽', '100 000 ₽']);
+      assert.deepEqual(await p.locator('#tariffs .tariff__name').evaluateAll((ns) => ns.map((n) => n.childNodes[0].textContent.trim())), ['Гостевой', 'Начинающий', 'Продвинутый', 'Корпоративный']);
+      assert.deepEqual(await p.locator('#tariffs .tariff__sum').allTextContents(), ['Гостевой', '3 000 ₽', '10 000 ₽', '100 000 ₽']);
+      assert.deepEqual(await p.locator('#tariffs .tariff__per').allTextContents(), ['закрытый тариф', 'ориентир на будущие платные игры', 'ориентир на будущие платные игры', 'ориентир на будущие платные игры']);
       assert.equal(await p.locator('#tariffs .tariff--charity .tariff__btn').textContent(), 'Билетов уже нет');
       assert.equal(await p.locator('#tariffs .tariff--charity .tariff__btn').isDisabled(), true);
       assert.equal(await p.locator('#tariffs .tariff--corp .tariff__btn').textContent(), 'Билетов уже нет');
